@@ -3,8 +3,8 @@
 A knight is a helmet seen from above in its rank's colour, its visor facing the
 way it walks: a cavalier rides a horse, plate shines with a heavy rim, a
 troubadour is drawn faint (in disguise) with a lute, and the nobles are big and
-crowned, with a bar for the hits their rank has left. A slowed knight has a ring
-of frost, a stunned one stars.
+crowned, with a bar for the hits their rank has left. A slowed knight's rim is
+frost, and a stunned one has stars.
 
 A dragon is a body and a head, wings swept back from the way it last breathed,
 its tiers as pips beneath. Fireballs, brambles, bolts, chills, bursts and the
@@ -54,16 +54,17 @@ def knight(sketch: Sketch, game: Siege, foe: Foe) -> None:
         horse = spot - way * 0.2
         sketch.circle(horse + way * 0.35, 0.2, fill=mix(colours.amber, colours.text, 0.35))
         sketch.circle(horse, 0.46, fill=mix(colours.amber, colours.text, 0.35))
+    frost = shades.frost(colours) if foe.slowed else None  # (a slowed knight's rim)
     if foe.key == TROUBADOUR:
         faded = mix(colour, shades.lawn(colours), 0.55)
-        sketch.circle(spot, size, fill=faded, line=colour)
+        sketch.circle(spot, size, fill=faded, line=frost or colour)
         lute = spot + across * (size + 0.1)
         sketch.circle(lute, 0.12, fill=colours.amber)
         sketch.line(lute, lute + way * 0.3, colour=colours.amber, width=sketch.pixels(0.05))
     else:
         rim = colours.text if foe.key == PLATE else mix(colour, colours.text, 0.4)
         thick = sketch.pixels(0.09 if foe.key == PLATE else 0.04)
-        sketch.circle(spot, size, fill=colour, line=rim)
+        sketch.circle(spot, size, fill=colour, line=frost or rim)
         if foe.key == PLATE:
             sketch.circle(spot, size + 0.02, line=rim)
             sketch.line(spot - way * size, spot + way * size, colour=rim, width=thick)
@@ -75,8 +76,6 @@ def knight(sketch: Sketch, game: Siege, foe: Foe) -> None:
         bar = size * 2
         gauge(sketch, spot.x - bar / 2, spot.y - size - 0.4, bar, 0.18,
               value=foe.health, most=foe.rank.toughness, fill=colours.red, words="")  # fmt: skip
-    if foe.slowed:
-        sketch.circle(spot, size + 0.1, line=shades.frost(colours))
     if foe.stunned:
         for n in range(3):
             angle = game.ticks * 0.08 + n * 2 * math.pi / 3
