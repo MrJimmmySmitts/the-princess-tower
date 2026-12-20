@@ -1,0 +1,18 @@
+# The Android app (flet build apk), built by tools/build_android.py, which copies the
+# game and its libraries into src/ first. Every shape is drawn, so it needs nothing else.
+[project]
+name = "princesstower"
+version = "0.1.0"
+description = "The Princess' Tower: hold the tower against the knights come to rescue you, with a roost of baby dragons."
+requires-python = ">=3.12"
+license = "LicenseRef-Proprietary"
+dependencies = ["flet==1.1.4"]
+
+[tool.flet]
+org = "com.alloworld"
+product = "The Princess' Tower"
+company = "AlloWorld"
+copyright = "Copyright (C) 2026 AlloWorld"
+
+[tool.flet.app]
+path = "src"
