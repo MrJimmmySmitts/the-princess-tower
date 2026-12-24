@@ -23,3 +23,5 @@ mobile/src/settingskit/
 # A save made while trying the game (task preview).
 .preview/
 .shots/
+# How the game plays, recorded to compare (task record).
+.record/

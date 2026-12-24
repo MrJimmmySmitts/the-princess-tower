@@ -107,6 +107,16 @@ tasks:
       - task: bandit
       - task: cov
 
+  record:
+    desc: Record how every scene plays and looks, before changing code that should change neither
+    cmds:
+      - "{{.PYTHON}} tools/recording.py"
+
+  record:check:
+    desc: Play the scenes again, and say which differ from the recording, and from when
+    cmds:
+      - "{{.PYTHON}} tools/recording.py check"
+
   preview:
     desc: Play The Princess' Tower on the desktop with a throwaway save (in .preview/)
     env:
