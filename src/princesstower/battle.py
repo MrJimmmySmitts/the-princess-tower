@@ -124,7 +124,7 @@ class Battle:
         """Hit ``foe`` for ``damage`` (``fire``: not plate, unless ``hot``); return layers beat."""
         if damage <= 0 or (fire and foe.has(FIREPROOF) and not hot):
             return 0
-        spot = foe.spot
+        spot = foe.position
         beaten = self.horde.hit(foe, damage).beaten
         if beaten:
             self._coin += beaten * (2 if self._glinted(spot) else 1)
@@ -143,7 +143,7 @@ class Battle:
 
     def _glinted(self, spot: Vec) -> bool:
         return any(
-            dragon.stats.glint and (spot - dragon.spot).length <= dragon.stats.reach
+            dragon.stats.glint and (spot - dragon.position).length <= dragon.stats.reach
             for dragon in self.dragons
         )
 
@@ -171,24 +171,24 @@ class Battle:
     def _target(self, dragon: Dragon) -> Foe | None:
         stats = dragon.stats
         if stats.keen:
-            return pick(self.horde, dragon.spot, stats.reach, dragon.aim)
+            return pick(self.horde, dragon.position, stats.reach, dragon.aim)
         sees = lambda foe: not foe.has(DISGUISED)
-        return pick(self.horde, dragon.spot, stats.reach, dragon.aim, sees)
+        return pick(self.horde, dragon.position, stats.reach, dragon.aim, sees)
 
     def _spit(self, dragon: Dragon) -> bool:
         target = self._target(dragon)
         if target is None:
             return False
         stats = dragon.stats
-        flight = (target.spot - dragon.spot).length / FIREBALL_SPEED
+        flight = (target.position - dragon.position).length / FIREBALL_SPEED
         ahead = self.track.at(target.distance + target.rank.speed * target.pace * flight)
-        way = _towards(dragon.spot, ahead, dragon.facing)
+        way = _towards(dragon.position, ahead, dragon.facing)
         dragon.facing = way
         for n in range(stats.shots):
             turned = _turned(way, (n - (stats.shots - 1) / 2) * SPREAD)
             self.fireballs.append(
                 Fireball(
-                    dragon.spot + turned * 0.5,
+                    dragon.position + turned * 0.5,
                     turned * per_step(FIREBALL_SPEED),
                     stats.reach + FLIGHT,
                     stats.damage,
@@ -203,16 +203,16 @@ class Battle:
 
     def _chill(self, dragon: Dragon) -> bool:
         stats = dragon.stats
-        near = self.horde.within(dragon.spot, stats.reach)
+        near = self.horde.within(dragon.position, stats.reach)
         if not near:
             return False
         for foe in near:
             self.strike(foe, stats.damage, by=dragon)
-        for foe in self.horde.within(dragon.spot, stats.reach):  # (those left, after)
+        for foe in self.horde.within(dragon.position, stats.reach):  # (those left, after)
             foe.slow_down(stats.slow, steps(stats.slow_for))
             if stats.stun_for:
                 foe.stun(steps(stats.stun_for))
-        self.marks.append(Mark(Look.CHILL, (dragon.spot,), stats.reach, made=self.ticks))
+        self.marks.append(Mark(Look.CHILL, (dragon.position,), stats.reach, made=self.ticks))
         return True
 
     def _drop(self, dragon: Dragon) -> bool:
@@ -236,7 +236,7 @@ class Battle:
                     dragon=dragon.number,
                 )
             )
-        dragon.facing = _towards(dragon.spot, self.piles[-1].spot, dragon.facing)
+        dragon.facing = _towards(dragon.position, self.piles[-1].spot, dragon.facing)
         return True
 
     def _cast(self, dragon: Dragon) -> bool:
@@ -245,8 +245,8 @@ class Battle:
             return False
         stats = dragon.stats
         struck = chain(self.horde, target, stats.leaps, LEAP)
-        dragon.facing = _towards(dragon.spot, target.spot, dragon.facing)
-        points = (dragon.spot, *(foe.spot for foe in struck))
+        dragon.facing = _towards(dragon.position, target.position, dragon.facing)
+        points = (dragon.position, *(foe.position for foe in struck))
         for foe in struck:
             if stats.stun_for:
                 foe.stun(steps(stats.stun_for))
@@ -279,7 +279,7 @@ class Battle:
         for foe in list(self.horde.foes):
             if foe.number in ball.burnt:
                 continue
-            dx, dy = foe.spot.x - ball.spot.x, foe.spot.y - ball.spot.y
+            dx, dy = foe.position.x - ball.spot.x, foe.position.y - ball.spot.y
             if dx * dx + dy * dy > reach:
                 continue
             ball.burnt.add(foe.number)

@@ -3,11 +3,11 @@
 # together, `task setup:kits` installs them editable from a copy beside this repository.
 # menukit and settingskit are arcadeshell's, pinned here because they aren't on PyPI; the game
 # doesn't import them.
-arcadekit @ git+https://github.com/MrJimmmySmitts/alloworld-kits@v0.52.0#subdirectory=arcadekit
-sketchkit[qt,flet] @ git+https://github.com/MrJimmmySmitts/alloworld-kits@v0.52.0#subdirectory=sketchkit
-arcadeshell[qt,flet] @ git+https://github.com/MrJimmmySmitts/alloworld-kits@v0.52.0#subdirectory=arcadeshell
-savekit @ git+https://github.com/MrJimmmySmitts/alloworld-kits@v0.52.0#subdirectory=savekit
-recordkit @ git+https://github.com/MrJimmmySmitts/alloworld-kits@v0.52.0#subdirectory=recordkit
-defensekit @ git+https://github.com/MrJimmmySmitts/alloworld-kits@v0.52.0#subdirectory=defensekit
-menukit[qt,flet] @ git+https://github.com/MrJimmmySmitts/alloworld-kits@v0.52.0#subdirectory=menukit
-settingskit @ git+https://github.com/MrJimmmySmitts/alloworld-kits@v0.52.0#subdirectory=settingskit
+arcadekit @ git+https://github.com/MrJimmmySmitts/alloworld-kits@v0.53.0#subdirectory=arcadekit
+sketchkit[qt,flet] @ git+https://github.com/MrJimmmySmitts/alloworld-kits@v0.53.0#subdirectory=sketchkit
+arcadeshell[qt,flet] @ git+https://github.com/MrJimmmySmitts/alloworld-kits@v0.53.0#subdirectory=arcadeshell
+savekit @ git+https://github.com/MrJimmmySmitts/alloworld-kits@v0.53.0#subdirectory=savekit
+recordkit @ git+https://github.com/MrJimmmySmitts/alloworld-kits@v0.53.0#subdirectory=recordkit
+defensekit @ git+https://github.com/MrJimmmySmitts/alloworld-kits@v0.53.0#subdirectory=defensekit
+menukit[qt,flet] @ git+https://github.com/MrJimmmySmitts/alloworld-kits@v0.53.0#subdirectory=menukit
+settingskit @ git+https://github.com/MrJimmmySmitts/alloworld-kits@v0.53.0#subdirectory=settingskit

@@ -11,12 +11,13 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from arcadekit.entities import Entity
 from arcadekit.vector import Vec
 from defensekit.targeting import Aim
 from defensekit.tiers import Levels
 from defensekit.track import Track
 
-from princesstower.dragons import MOSS, Kind, Stats, sale_price
+from princesstower.dragons import MOSS, SIZE, Kind, Stats, sale_price
 
 ROAD_STEP = 0.25
 """How finely, in units, the road within a moss dragon's reach is laid out."""
@@ -30,11 +31,11 @@ def road_within(track: Track, spot: Vec, reach: float) -> tuple[float, ...]:
 
 
 @dataclass(eq=False)
-class Dragon:
+class Dragon(Entity):
     """One dragon placed on the field."""
 
     kind: Kind
-    spot: Vec
+    position: Vec
     number: int  # in the order placed
     levels: Levels = ()
     aim: Aim = Aim.FIRST
@@ -43,6 +44,8 @@ class Dragon:
     beaten: int = 0
     road: tuple[float, ...] = ()
     stats: Stats = field(init=False)
+
+    radius = SIZE
 
     def __post_init__(self) -> None:
         """Start with nothing bought, unless told otherwise."""
@@ -53,7 +56,7 @@ class Dragon:
     def settle(self, track: Track) -> None:
         """Note the road within its reach on ``track`` (a moss dragon drops brambles there)."""
         if self.kind.key == MOSS:
-            self.road = road_within(track, self.spot, self.stats.reach)
+            self.road = road_within(track, self.position, self.stats.reach)
 
     def buy(self, path: int, track: Track) -> None:
         """Buy the next tier on ``path`` (its price is the caller's to take)."""

@@ -18,6 +18,7 @@ from functools import partial
 from typing import TYPE_CHECKING
 
 from arcadekit.core import Control, steps
+from arcadekit.entities import in_reach, nearest
 from arcadekit.vector import Vec
 from defensekit.placing import blocked
 from defensekit.tiers import Shut
@@ -68,7 +69,7 @@ def pick_kind(game: Siege, kind: Kind) -> None:
 
 def where_blocked(game: Siege, spot: Vec) -> str:
     """Return why the dragon being placed can't go at ``spot`` (``""``: it can)."""
-    others = [(dragon.spot, SIZE) for dragon in game.battle.dragons]
+    others = [(dragon.position, dragon.radius) for dragon in game.battle.dragons]
     others.append((game.tower, KEEP_ROOM))  # the tower, and the old dragon round it
     why = blocked(
         spot, SIZE, field=game.layout.area, roads=[game.battle.track], road_width=ROAD,
@@ -100,8 +101,7 @@ def place(game: Siege, spot: Vec) -> Dragon | None:
 
 def dragon_at(game: Siege, spot: Vec) -> Dragon | None:
     """Return the dragon at ``spot`` on the field (``None``: grass, or the road)."""
-    near = [d for d in game.battle.dragons if (d.spot - spot).length <= SIZE + 0.2]
-    return min(near, key=lambda d: (d.spot - spot).length, default=None)
+    return nearest(in_reach(game.battle.dragons, spot, 0.2), spot)
 
 
 def buy(game: Siege, path: int) -> None:

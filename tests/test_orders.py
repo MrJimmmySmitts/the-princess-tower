@@ -99,7 +99,7 @@ class PlacingTests(unittest.TestCase):
         self.assertFalse(game.battle.dragons)
         click(game, spot + Vec(0.3, 0))
         self.assertEqual(len(game.battle.dragons), 1)
-        self.assertEqual(game.battle.dragons[0].spot, spot)
+        self.assertEqual(game.battle.dragons[0].position, spot)
 
     def test_the_mouse_off_the_field_shows_no_ghost(self) -> None:
         game = Siege(1)

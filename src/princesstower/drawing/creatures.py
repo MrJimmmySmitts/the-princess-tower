@@ -45,7 +45,7 @@ def _size(foe: Foe) -> float:
 def knight(sketch: Sketch, game: Siege, foe: Foe) -> None:
     """Draw one knight where it walks."""
     colours = sketch.colours
-    spot = foe.spot
+    spot = foe.position
     way = game.battle.track.heading(foe.distance)
     across = way.perpendicular()
     size = _size(foe)
@@ -120,8 +120,8 @@ def dragon_shape(
 def dragon(sketch: Sketch, game: Siege, placed: Dragon) -> None:
     """Draw a dragon on the field (its reach too, while its card is open)."""
     if placed is game.picked:
-        sketch.circle(placed.spot, placed.stats.reach, line=sketch.colours.primary)
-    dragon_shape(sketch, placed.kind, placed.spot, placed.facing, tiers=placed.tiers)
+        sketch.circle(placed.position, placed.stats.reach, line=sketch.colours.primary)
+    dragon_shape(sketch, placed.kind, placed.position, placed.facing, tiers=placed.tiers)
 
 
 def ghost(sketch: Sketch, game: Siege, spot: Vec, *, fits: bool) -> None:
