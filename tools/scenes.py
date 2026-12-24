@@ -62,8 +62,8 @@ def place(game: Siege, kind: Kind, chance: random.Random) -> None:
     orders.let_go(game)
     orders.pick_kind(game, kind)
     for _ in range(200):
-        spot = Vec(field.left + chance.random() * field.width,
-                   field.top + chance.random() * field.height)  # fmt: skip
+        spot = Vec(field.x + chance.random() * field.width,
+                   field.y + chance.random() * field.height)  # fmt: skip
         if orders.place(game, spot) is not None:
             return
     orders.let_go(game)

@@ -11,7 +11,7 @@ thirty waves of knights. Free and offline-only: no accounts, servers or tracking
 - `src/princesstower/`: the game. Everything but `desktop/` (Qt) and `phone/` (Flet) is
   toolkit-free; `tests/test_layout.py` checks it.
 - The libraries are alloworld-kits' (`arcadekit`, `sketchkit`, `arcadeshell`, `defensekit`,
-  `savekit`, `recordkit`): `pyproject.toml` asks for each by version range, and
+  `hudkit`, `savekit`, `recordkit`): `pyproject.toml` asks for each by version range, and
   `requirements/libs.txt` pins the tag the game is tested on. Code general enough for another game goes there, not here:
   don't write what the kits (or a well-known library) already do.
 - The numbers that make the game (prices, reaches, waits, the waves, the knights' speeds)

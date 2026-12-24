@@ -24,9 +24,10 @@ from defensekit.placing import blocked
 from defensekit.tiers import Shut
 
 from princesstower.dragon import Dragon
-from princesstower.dragons import EMBER, KINDS, SIZE, STORM, Kind
+from princesstower.dragons import AIMED, KINDS, SIZE, Kind
+from princesstower.drawing.panel import piece_at
 from princesstower.grounds import ROAD
-from princesstower.layout import Box
+from princesstower.layout import AIM, PATHS, ROAR, ROOST, SELL, SEND, SPEED
 from princesstower.words import (
     BLOCKED,
     NOT_HATCHED,
@@ -44,8 +45,6 @@ if TYPE_CHECKING:
 KEEP_ROOM = 2.1  # the room the tower and the old dragon curled round it take
 SAME_SPOT = 0.9  # how near a second tap must be to the first to place the dragon there
 SELL_WAIT = steps(3.0)
-AIMED = frozenset({EMBER, STORM})
-"""The kinds that aim at one knight (the others breathe round them, or don't fight)."""
 
 
 def let_go(game: Siege) -> None:
@@ -185,7 +184,7 @@ def key(game: Siege, control: Control) -> None:
 def hover(game: Siege, spot: Vec) -> None:
     """Show where the dragon being placed would go, under the mouse (never on a phone)."""
     if game.placing is not None and not game.layout.upright:
-        game.ghost = spot if game.layout.field.holds(spot.x, spot.y) else None
+        game.ghost = spot if game.layout.field.holds(spot) else None
 
 
 def _on_field(game: Siege, spot: Vec) -> None:
@@ -203,36 +202,28 @@ def _on_field(game: Siege, spot: Vec) -> None:
     game.say(where_blocked(game, spot) or TAP_AGAIN)
 
 
-def _on_panel(game: Siege, x: float, y: float) -> None:
-    layout = game.layout
-    buttons: list[tuple[Box, Callable[[], None]]] = [
-        (layout.send, lambda: send_or_auto(game)),
-        (layout.speed, lambda: setattr(game, "fast", not game.fast)),
-        (layout.roar, lambda: roar(game)),
-    ]
-    if game.picked is not None:
-        buttons += [
-            (layout.upgrades[0], lambda: buy(game, 0)),
-            (layout.upgrades[1], lambda: buy(game, 1)),
-            (layout.aim, lambda: change_aim(game)),
-            (layout.sell, lambda: sell(game)),
-        ]
-    if game.picked is None or not layout.upright:
-        buttons += [
-            (box, partial(pick_kind, game, kind))
-            for box, kind in zip(layout.roost, KINDS, strict=True)
-        ]
-    for box, action in buttons:
-        if box.holds(x, y):
-            action()
-            return
+def _on_panel(game: Siege, spot: Vec) -> None:
+    """Do what the piece of the panel at ``spot`` does, if there's one that does anything."""
+    does: dict[str, Callable[[], None]] = {
+        SEND: lambda: send_or_auto(game),
+        SPEED: lambda: setattr(game, "fast", not game.fast),
+        ROAR: lambda: roar(game),
+        PATHS[0]: lambda: buy(game, 0),
+        PATHS[1]: lambda: buy(game, 1),
+        AIM: lambda: change_aim(game),
+        SELL: lambda: sell(game),
+        **{key: partial(pick_kind, game, kind) for key, kind in zip(ROOST, KINDS, strict=True)},
+    }
+    action = does.get(piece_at(game, spot) or "")
+    if action is not None:
+        action()
 
 
 def point(game: Siege, spot: Vec, *, alt: bool) -> None:
     """React to a click or tap at ``spot``; ``alt`` (the right button) lets go of what's picked."""
     if alt:
         let_go(game)
-    elif game.layout.field.holds(spot.x, spot.y):
+    elif game.layout.field.holds(spot):
         _on_field(game, spot)
     else:
-        _on_panel(game, spot.x, spot.y)
+        _on_panel(game, spot)

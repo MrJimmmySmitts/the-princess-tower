@@ -91,7 +91,8 @@ thirty takes thought, which is the point.
 ## Built on
 
 alloworld-kits: `arcadekit` (fixed steps, seeded chance), `sketchkit` (the drawing),
-`arcadeshell` (the screens on both), `savekit`, `recordkit`, and `defensekit`, made for
+`arcadeshell` (the screens on both), `hudkit` (the panel),
+`savekit`, `recordkit`, and `defensekit`, made for
 this game: tracks, layered hordes, waves, aims, upgrade paths and placing, general enough
 for any tower defence game.
 

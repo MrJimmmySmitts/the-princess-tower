@@ -36,9 +36,7 @@ def draw_game(sketch: Sketch, game: Siege) -> None:
     if game.ghost is not None and game.placing is not None:
         fits = not where_blocked(game, game.ghost)
         creatures.ghost(sketch, game, game.ghost, fits=fits)
-    panel.header(sketch, game)
-    panel.roost_or_card(sketch, game)
-    panel.buttons(sketch, game)
+    panel.drawn(sketch, game)
     if game.over:
         _over(sketch, game)
 
@@ -46,8 +44,8 @@ def draw_game(sketch: Sketch, game: Siege) -> None:
 def _over(sketch: Sketch, game: Siege) -> None:
     colours = sketch.colours
     field = game.layout.field
-    shade(sketch, field.left, field.top, field.width, field.height)
-    x, y = field.middle
+    shade(sketch, *field.sides)
+    x, y = field.centre
     size = 0.9 if game.layout.upright else 0.8
     held = game.wave if game.won else max(game.wave - 1, 0)
     lines = wrap(ending(won=game.won, wave=game.wave), int(field.width * 0.8 / (size * 0.55)))

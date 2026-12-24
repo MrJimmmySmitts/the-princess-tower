@@ -8,10 +8,12 @@ from arcadekit.core import Control
 from arcadekit.vector import Vec
 from defensekit.placing import Blocked
 from defensekit.targeting import Aim
+from hudkit.place import Box
 
+from princesstower import layout as at
 from princesstower import orders
 from princesstower.dragons import BY_KEY, EMBER, FROST, HOARD, MOSS, STORM
-from princesstower.layout import Box
+from princesstower.drawing.panel import panel_for
 from princesstower.princess import Princess
 from princesstower.siege import Siege
 from princesstower.words import (
@@ -29,7 +31,7 @@ ROAD = Vec(10.5, 2.5)
 
 
 def click(game: Siege, box: Box | Vec, *, alt: bool = False) -> None:
-    x, y = (box.x, box.y) if isinstance(box, Vec) else box.middle
+    x, y = (box.x, box.y) if isinstance(box, Vec) else box.centre
     game.pointed(x, y, alt=alt)
 
 
@@ -39,8 +41,12 @@ def tap(game: Siege, control: Control) -> None:
     game.release(control)
 
 
+def panel_box(game: Siege, key: str) -> Box:
+    return panel_for(upright=game.layout.upright).box(key, game.layout.screen)
+
+
 def roost_box(game: Siege, key: str) -> Box:
-    return game.layout.roost[[kind.key for kind in game.princess.roost].index(key)]
+    return panel_box(game, at.roost_key(key))
 
 
 class PlacingTests(unittest.TestCase):
@@ -124,17 +130,17 @@ class CardTests(unittest.TestCase):
         self.assertIsNone(self.game.picked)
 
     def test_buying_up_one_path_shuts_the_other_past_its_first(self) -> None:
-        game, layout = self.game, self.game.layout
-        click(game, layout.upgrades[0])
-        click(game, layout.upgrades[0])
+        game = self.game
+        click(game, panel_box(game, at.PATHS[0]))
+        click(game, panel_box(game, at.PATHS[0]))
         self.assertEqual(self.dragon.levels, (2, 0))
         self.assertEqual(game.coin, 4800 - 140 - 320)
-        click(game, layout.upgrades[1])
+        click(game, panel_box(game, at.PATHS[1]))
         self.assertEqual(self.dragon.levels, (2, 1))
-        click(game, layout.upgrades[1])
+        click(game, panel_box(game, at.PATHS[1]))
         self.assertEqual(game.words(), SHUT)
-        click(game, layout.upgrades[0])
-        click(game, layout.upgrades[0])
+        click(game, panel_box(game, at.PATHS[0]))
+        click(game, panel_box(game, at.PATHS[0]))
         self.assertEqual(game.words(), TOP)
         game.coin = 0
         tap(game, Control.DOWN)
@@ -147,7 +153,7 @@ class CardTests(unittest.TestCase):
         self.assertEqual(self.game.words(), TOO_DEAR)
 
     def test_the_aim_goes_round(self) -> None:
-        click(self.game, self.game.layout.aim)
+        click(self.game, panel_box(self.game, at.AIM))
         self.assertIs(self.dragon.aim, Aim.LAST)
         tap(self.game, Control.DASH)
         self.assertIs(self.dragon.aim, Aim.STRONG)
@@ -163,10 +169,10 @@ class CardTests(unittest.TestCase):
 
     def test_selling_asks_twice(self) -> None:
         game = self.game
-        click(game, game.layout.sell)
+        click(game, panel_box(game, at.SELL))
         self.assertEqual(len(game.battle.dragons), 1)
         self.assertIn("140", game.words())
-        click(game, game.layout.sell)
+        click(game, panel_box(game, at.SELL))
         self.assertFalse(game.battle.dragons)
         self.assertEqual(game.coin, 4800 + 140)
         self.assertIsNone(game.picked)
@@ -186,7 +192,7 @@ class KeyTests(unittest.TestCase):
         self.assertEqual(game.wave, 1)
         tap(game, Control.ACTION)
         self.assertTrue(game.auto)
-        click(game, game.layout.send)
+        click(game, panel_box(game, at.SEND))
         self.assertFalse(game.auto)
 
     def test_the_arrows_go_round_the_roost(self) -> None:
@@ -207,13 +213,13 @@ class KeyTests(unittest.TestCase):
         game = Siege(1)
         tap(game, Control.BOOST)
         self.assertTrue(game.fast)
-        click(game, game.layout.speed)
+        click(game, panel_box(game, at.SPEED))
         self.assertFalse(game.fast)
         tap(game, Control.USE)
         self.assertEqual(game.words(), ROAR_RESTING)
         game.send()
         game.roar_charge = game.roar_full
-        click(game, game.layout.roar)
+        click(game, panel_box(game, at.ROAR))
         self.assertEqual(game.roar_charge, 0)
         tap(game, Control.ITEMS)  # (not one of the game's)
 

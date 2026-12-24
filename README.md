@@ -54,9 +54,9 @@ Everything but `desktop/` and `phone/` is toolkit-free (`tests/test_layout.py` c
 | `knights`, `waves` | The ranks of knight (defensekit's `Ladder`) and the thirty waves |
 | `dragons`, `dragon` | The five kinds, their two upgrade paths each, and one placed on the field |
 | `missiles` | Fireballs, brambles, and the marks drawn for a bolt, a chill, a burst or a roar |
-| `grounds`, `layout` | The three roads, and where everything sits wide (a computer) and upright (a phone) |
+| `grounds`, `layout` | The three roads, and where everything sits (hudkit places) wide (a computer) and upright (a phone) |
 | `princess`, `words` | What her level brings, and what she says (aloofly) |
-| `drawing/` | The game drawn in simple shapes through sketchkit's `Sketch`: `grounds`, `creatures`, `panel`, `shades`, `game` |
+| `drawing/` | The game drawn in simple shapes through sketchkit's `Sketch`: `grounds`, `creatures`, `shades`, `game`, and `panel`, a hudkit `Hud` of a piece for each button (what shows is what can be clicked) |
 | `save`, `keeper` | The save file (checked as it's read), and the host arcadeshell's screens are given over it |
 | `spec`, `app`, `palette`, `embed` | The game as arcadeshell shows it, standing alone, its colours, and what another app takes |
 | `desktop/`, `phone/` | The Qt window and the Flet app |

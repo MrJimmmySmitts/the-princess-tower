@@ -28,7 +28,7 @@ def lawn(sketch: Sketch, game: Siege) -> None:
     """Draw the grass and the road across it, with a gate where the knights come in."""
     colours = sketch.colours
     field = game.layout.field
-    sketch.box(field.left, field.top, field.width, field.height, fill=shades.lawn(colours),
+    sketch.box(*field.sides, fill=shades.lawn(colours),
                line=colours.border, radius=0.3)  # fmt: skip
     points = game.battle.track.points
     edge = sketch.pixels(ROAD + 0.16)

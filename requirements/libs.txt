@@ -9,5 +9,6 @@ arcadeshell[qt,flet] @ git+https://github.com/MrJimmmySmitts/alloworld-kits@v0.5
 savekit @ git+https://github.com/MrJimmmySmitts/alloworld-kits@v0.55.0#subdirectory=savekit
 recordkit @ git+https://github.com/MrJimmmySmitts/alloworld-kits@v0.55.0#subdirectory=recordkit
 defensekit @ git+https://github.com/MrJimmmySmitts/alloworld-kits@v0.55.0#subdirectory=defensekit
+hudkit @ git+https://github.com/MrJimmmySmitts/alloworld-kits@v0.55.0#subdirectory=hudkit
 menukit[qt,flet] @ git+https://github.com/MrJimmmySmitts/alloworld-kits@v0.55.0#subdirectory=menukit
 settingskit @ git+https://github.com/MrJimmmySmitts/alloworld-kits@v0.55.0#subdirectory=settingskit

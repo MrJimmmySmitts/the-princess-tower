@@ -2,8 +2,9 @@
 
 A :class:`Layout` is worked out once for the computer (``wide``: the field on the
 left, the panel down the right) or a phone (upright: the field on top, the panel
-under it), and both the rules (which button a click is on) and the drawing read
-it. The field is the grounds (:data:`~princesstower.grounds.ACROSS` by
+under it), as hudkit places: the panel (:mod:`princesstower.drawing.panel`) draws
+each of its pieces in its own, and says which one a click is on. The field is the
+grounds (:data:`~princesstower.grounds.ACROSS` by
 :data:`~princesstower.grounds.DOWN`), turned on its side when upright.
 
 The panel holds the coin and the wave, the roost (a button for each dragon), the
@@ -15,10 +16,12 @@ is picked, the roost (and what the dragon to place does) otherwise.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from functools import cache
 
 from arcadekit.vector import Vec
+from hudkit.place import Anchor, Box, Place, Screen
 
 from princesstower.dragons import KINDS
 from princesstower.grounds import ACROSS, DOWN
@@ -26,73 +29,53 @@ from princesstower.grounds import ACROSS, DOWN
 MARGIN = 0.5
 GAP = 0.3
 
-
-@dataclass(frozen=True)
-class Box:
-    """A rectangle in the game's units: where it starts, and how big it is."""
-
-    left: float
-    top: float
-    width: float
-    height: float
-
-    @property
-    def right(self) -> float:
-        """Return its right edge."""
-        return self.left + self.width
-
-    @property
-    def bottom(self) -> float:
-        """Return its bottom edge."""
-        return self.top + self.height
-
-    @property
-    def middle(self) -> tuple[float, float]:
-        """Return its middle."""
-        return self.left + self.width / 2, self.top + self.height / 2
-
-    def holds(self, x: float, y: float) -> bool:
-        """Return whether (``x``, ``y``) is in it."""
-        return self.left <= x <= self.right and self.top <= y <= self.bottom
+COIN, WAVE = "coin", "wave"
+CARD, ABOUT = "card", "about"  # the dragon picked; and, upright, what the one to place does
+PATHS = ("first path", "second path")
+AIM, SELL = "aim", "sell"
+SEND, SPEED, ROAR = "send", "speed", "roar"
 
 
-def _row(left: float, top: float, width: float, height: float, count: int) -> tuple[Box, ...]:
-    """Return ``count`` boxes side by side across ``width``, a gap between each."""
-    each = (width - GAP * (count - 1)) / count
-    return tuple(Box(left + n * (each + GAP), top, each, height) for n in range(count))
+def roost_key(kind: str) -> str:
+    """Return the key of the roost's button for the dragon ``kind`` (its key)."""
+    return f"roost {kind}"
+
+
+ROOST = tuple(roost_key(kind.key) for kind in KINDS)
+"""The roost's buttons, in its order."""
 
 
 @dataclass(frozen=True)
 class Layout:
-    """The game's size, and the place of each of its parts."""
+    """The game's screen, and the place on it of the field and of each piece of the panel."""
 
-    width: float
-    height: float
+    screen: Screen
     field: Box
     upright: bool  # on a phone: the roost and the card share their place, one at a time
-    coin: tuple[float, float]  # where the coin is written
-    wave: tuple[float, float]  # and the wave
-    roost: tuple[Box, ...]  # a button for each kind of dragon, in the roost's order
-    card: Box  # the dragon picked, or being placed
-    title: tuple[float, float]  # its name, on the card
-    upgrades: tuple[Box, Box]  # its two paths
-    aim: Box
-    sell: Box
-    send: Box  # the next wave
-    speed: Box
-    roar: Box
+    places: Mapping[str, Place]  # each piece's, by its key
+    title: float  # how far down the card its title is
     banner_at: float  # how far down the play the shell's notes sit
 
     @property
     def origin(self) -> Vec:
         """Return the field's top left corner, where the road is drawn from."""
-        return Vec(self.field.left, self.field.top)
+        return Vec(self.field.x, self.field.y)
 
     @property
     def area(self) -> tuple[float, float, float, float]:
         """Return the field as left, top, right, bottom, for placing a dragon in it."""
-        field = self.field
-        return field.left, field.top, field.right, field.bottom
+        return self.field.area
+
+
+def _at(left: float, top: float, width: float, height: float) -> Place:
+    """Return the place ``width`` by ``height``, from (``left``, ``top``)."""
+    return Place(Anchor.TOP_LEFT, width, height, left, top)
+
+
+def _row(left: float, top: float, width: float, height: float, count: int) -> list[Place]:
+    """Return ``count`` places side by side across ``width``, a gap between each."""
+    each = (width - GAP * (count - 1)) / count
+    return [_at(left + n * (each + GAP), top, each, height) for n in range(count)]
 
 
 def _wide() -> Layout:
@@ -100,59 +83,52 @@ def _wide() -> Layout:
     left = field.right + 0.8
     width = 31.5 - left
     roost = _row(left, 2.8, width, 1.8, 3) + _row(left, 4.9, width, 1.8, 2)
-    card = Box(left, 7.0, width, 6.0)
     paths = _row(left + 0.3, 8.5, width - 0.6, 2.0, 2)
     lower = _row(left + 0.3, 10.8, width - 0.6, 1.6, 2)
-    send = Box(left, 13.4, width, 1.5)
     extra = _row(left, 15.2, width, 1.3, 2)
     return Layout(
-        width=32.0,
-        height=DOWN + 2 * MARGIN,
+        screen=Screen(32.0, DOWN + 2 * MARGIN),
         field=field,
         upright=False,
-        coin=(left + width / 2, 1.05),
-        wave=(left + width / 2, 2.0),
-        roost=roost,
-        card=card,
-        title=(card.middle[0], card.top + 0.75),
-        upgrades=(paths[0], paths[1]),
-        aim=lower[0],
-        sell=lower[1],
-        send=send,
-        speed=extra[0],
-        roar=extra[1],
-        banner_at=field.top + field.height * 0.82,
+        places={
+            COIN: _at(left, 0.6, width, 0.9),
+            WAVE: _at(left, 1.55, width, 0.9),
+            **dict(zip(ROOST, roost, strict=True)),
+            CARD: _at(left, 7.0, width, 6.0),
+            **dict(zip((*PATHS, AIM, SELL), (*paths, *lower), strict=True)),
+            SEND: _at(left, 13.4, width, 1.5),
+            **dict(zip((SPEED, ROAR), extra, strict=True)),
+        },
+        title=0.75,
+        banner_at=field.y + field.height * 0.82,
     )
 
 
 def _upright() -> Layout:
     field = Box(MARGIN, MARGIN, DOWN, ACROSS)
-    width = field.width
-    left = field.left
+    left, width = field.x, field.width
     top = field.bottom + 0.4
-    card = Box(left, top + 1.2, width, 4.6)
-    roost = _row(left + 0.2, card.top + 0.2, width - 0.4, 2.2, len(KINDS))
-    paths = _row(left + 0.2, card.top + 1.4, width - 0.4, 1.7, 2)
-    lower = _row(left + 0.2, card.top + 3.3, width - 0.4, 1.1, 2)
-    bottom = card.bottom + 0.4
-    send, speed, roar = _row(left, bottom, width, 1.6, 3)
+    card = top + 1.2
+    roost = _row(left + 0.2, card + 0.2, width - 0.4, 2.2, len(KINDS))
+    under = card + 0.2 + 2.2  # the roost, in the card's place
+    paths = _row(left + 0.2, card + 1.4, width - 0.4, 1.7, 2)
+    lower = _row(left + 0.2, card + 3.3, width - 0.4, 1.1, 2)
+    bottom = card + 4.6 + 0.4
     return Layout(
-        width=field.width + 2 * MARGIN,
-        height=bottom + 1.6 + MARGIN,
+        screen=Screen(width + 2 * MARGIN, bottom + 1.6 + MARGIN),
         field=field,
         upright=True,
-        coin=(left + width * 0.25, top + 0.55),
-        wave=(left + width * 0.75, top + 0.55),
-        roost=roost,
-        card=card,
-        title=(card.middle[0], card.top + 0.7),
-        upgrades=(paths[0], paths[1]),
-        aim=lower[0],
-        sell=lower[1],
-        send=send,
-        speed=speed,
-        roar=roar,
-        banner_at=field.top + field.height * 0.88,
+        places={
+            COIN: _at(left, top + 0.1, width / 2, 0.9),
+            WAVE: _at(left + width / 2, top + 0.1, width / 2, 0.9),
+            **dict(zip(ROOST, roost, strict=True)),
+            CARD: _at(left, card, width, 4.6),
+            ABOUT: _at(left, under, width, card + 4.6 - under),
+            **dict(zip((*PATHS, AIM, SELL), (*paths, *lower), strict=True)),
+            **dict(zip((SEND, SPEED, ROAR), _row(left, bottom, width, 1.6, 3), strict=True)),
+        },
+        title=0.7,
+        banner_at=field.y + field.height * 0.88,
     )
 
 

@@ -52,7 +52,7 @@ class Siege(ArcadeGame):
         self.princess = princess or Princess()
         self.ground: Ground = ground_of(ground)
         self.layout: Layout = layout_for(upright=upright)
-        self.width, self.height = self.layout.width, self.layout.height
+        self.width, self.height = self.layout.screen.width, self.layout.screen.height
         road = self.ground.laid(self.layout.origin, upright=upright)
         self.battle = Battle(road, self.layout.area, self.random)
         self.coin = start_coin(self.princess)

@@ -27,6 +27,8 @@ STORM = "storm"
 HOARD = "hoard"
 
 SIZE = 0.6
+AIMED = frozenset({EMBER, STORM})
+"""The kinds that aim at one knight (the others breathe round them, or don't fight)."""
 """A dragon's radius, in units: how much room it takes on the field."""
 
 

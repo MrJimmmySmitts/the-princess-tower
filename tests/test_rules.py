@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import itertools
 import unittest
 
 from arcadekit.vector import Vec
 from defensekit.placing import Blocked
 
+from princesstower import layout as at
 from princesstower import words
 from princesstower.dragons import BY_KEY, EMBER, FROST, HOARD, KINDS, MOSS, STORM, sale_price
 from princesstower.grounds import ACROSS, DOWN, GROUNDS, MOAT, VARIANTS, ground_of
@@ -102,21 +104,22 @@ class LayoutTests(unittest.TestCase):
     def test_the_panel_s_parts_sit_apart_and_inside_the_game(self) -> None:
         for upright in (False, True):
             layout = layout_for(upright=upright)
-            boxes = [layout.send, layout.speed, layout.roar, layout.card]
+            screen = layout.screen
+            boxes = {key: screen.put(place) for key, place in layout.places.items()}
+            three = [boxes[key] for key in (at.SEND, at.SPEED, at.ROAR)]
             with self.subTest(upright=upright):
-                for box in (*boxes, *layout.roost, layout.field):
-                    self.assertLessEqual(box.right, layout.width)
-                    self.assertLessEqual(box.bottom, layout.height)
-                self.assertEqual(len(layout.roost), len(KINDS))
-                for box in (layout.send, layout.speed, layout.roar):
-                    self.assertFalse(layout.field.holds(*box.middle))
-                for a, b in ((layout.send, layout.speed), (layout.speed, layout.roar)):
-                    self.assertFalse(a.holds(*b.middle))
+                for box in (*boxes.values(), layout.field):
+                    self.assertLessEqual(box.right, screen.width)
+                    self.assertLessEqual(box.bottom, screen.height)
+                for box in three:
+                    self.assertFalse(layout.field.holds(box.centre))
+                for a, b in itertools.pairwise(three):
+                    self.assertFalse(a.holds(b.centre))
 
     def test_upright_is_taller_than_wide(self) -> None:
         wide, upright = layout_for(), layout_for(upright=True)
-        self.assertGreater(wide.width, wide.height)
-        self.assertGreater(upright.height, upright.width)
+        self.assertGreater(wide.screen.width, wide.screen.height)
+        self.assertGreater(upright.screen.height, upright.screen.width)
         self.assertTrue(upright.upright)
 
 

@@ -38,7 +38,7 @@ def placed(game: Siege, spots: list[tuple[str, float, float]]) -> None:
         if game.layout.upright:
             across, down = down, across
         orders.pick_kind(game, BY_KEY[key])
-        orders.place(game, Vec(field.left + across * field.width, field.top + down * field.height))
+        orders.place(game, Vec(field.x + across * field.width, field.y + down * field.height))
         orders.let_go(game)
 
 
@@ -64,7 +64,7 @@ def moments(upright: bool) -> dict[str, Siege]:
     placing = Siege(3, "switchback", Princess(1), upright=upright)
     orders.pick_kind(placing, BY_KEY["ember"])
     field = placing.layout.field
-    placing.ghost = Vec(field.left + field.width * 0.4, field.top + field.height * 0.3)
+    placing.ghost = Vec(field.x + field.width * 0.4, field.y + field.height * 0.3)
     lost = Siege(4, "switchback", Princess(1), upright=upright)
     lost.wave = 12
     lost.send()

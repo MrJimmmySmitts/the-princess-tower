@@ -17,6 +17,7 @@ mobile/src/sketchkit/
 mobile/src/arcadeshell/
 mobile/src/savekit/
 mobile/src/recordkit/
+mobile/src/hudkit/
 mobile/src/defensekit/
 mobile/src/menukit/
 mobile/src/settingskit/
