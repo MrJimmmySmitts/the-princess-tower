@@ -48,7 +48,8 @@ Everything but `desktop/` and `phone/` is toolkit-free (`tests/test_layout.py` c
 | Module | What's in it |
 | --- | --- |
 | `siege` | A game: the arcadekit game holding the coin, patience, waves, Auto, Fast and the roar |
-| `battle` | The fight, step by step: the horde on the road, the dragons breathing, fireballs and brambles |
+| `battle` | The fight, step by step: the horde on the road, the dragons ready to breathe, fireballs and brambles |
+| `breaths` | What each kind of dragon does, an arcadekit `Action` each, and a dragon as they see it |
 | `orders` | What the player does: clicks and taps on the field and the panel, and the keys |
 | `knights`, `waves` | The ranks of knight (defensekit's `Ladder`) and the thirty waves |
 | `dragons`, `dragon` | The five kinds, their two upgrade paths each, and one placed on the field |

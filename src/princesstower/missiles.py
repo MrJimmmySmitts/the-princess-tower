@@ -36,6 +36,7 @@ class Fireball:
     hot: bool = False
     dragon: int = 0  # the number of the dragon that spat it
     burnt: set[int] = field(default_factory=set)  # the knights it has burnt already
+    size: float = FIREBALL_SIZE  # how near a knight it must pass
 
 
 @dataclass(eq=False)

@@ -12,3 +12,5 @@ _.prize_earned  # unused method (src\princesstower\keeper.py): arcadeshell's scr
 _.update  # unused method (src\princesstower\siege.py): arcadekit calls it each step
 _.pressed  # unused method (src\princesstower\siege.py): arcadekit calls it
 _.pointed  # unused method (src\princesstower\siege.py): arcadekit calls it
+_.armed  # arcadekit's Action asks it of whoever does one (breaths.Breather)
+_.loose  # arcadekit's Shoot asks it of whoever does one (breaths.Breather)

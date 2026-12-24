@@ -8,30 +8,25 @@ returns the knights who reached the tower; the coin and the layers beaten since
 the game last asked are kept until :meth:`Battle.takings` hands them over.
 
 Dragons breathe only while a wave is on (``fighting``), each when it's ready
-again, at the knight its aim picks (defensekit's
-:func:`~defensekit.targeting.pick`); one with no knight in reach looks again a
-moment later. Fire does nothing to plate but White heat's; only keen eyes (Ember's
+again (:mod:`princesstower.breaths` is what each does); one with nothing to breathe at
+looks again a moment later. Fire does nothing to plate but White heat's; only keen eyes (Ember's
 Keen eyes, every Storm) aim at a troubadour, though a chill, a burst or a thorn
 harms one all the same. A knight beaten near a Hoard with Glint pays double.
 """
 
 from __future__ import annotations
 
-import math
 import random
 
-from arcadekit.core import per_step, steps
+from arcadekit.core import steps
 from arcadekit.vector import Vec
 from defensekit.foes import Foe, Horde
-from defensekit.targeting import chain, pick
 from defensekit.track import Track
 
+from princesstower.breaths import BREATHS, Breather
 from princesstower.dragon import Dragon
-from princesstower.dragons import EMBER, FROST, MOSS, STORM
-from princesstower.knights import DISGUISED, FIREPROOF, LADDER
+from princesstower.knights import FIREPROOF, LADDER
 from princesstower.missiles import (
-    FIREBALL_SIZE,
-    FIREBALL_SPEED,
     PILE_REACH,
     Fireball,
     Look,
@@ -40,24 +35,9 @@ from princesstower.missiles import (
 )
 
 LOOK_AGAIN = 6  # steps a dragon with no knight in reach waits before looking again
-SPREAD = 0.22  # radians between twin fireballs
-LEAP = 1.9  # how far a bolt leaps from knight to knight
-MOST_PILES = 8  # a moss dragon's piles on the road at once
-FLIGHT = 1.5  # how much farther than its reach a fireball flies
 ROAR_STUN = steps(2.0)
 
 Area = tuple[float, float, float, float]
-
-
-def _towards(here: Vec, there: Vec, old: Vec) -> Vec:
-    """Return the way from ``here`` to ``there`` (``old``, if they're the same spot)."""
-    way = (there - here).normalised()
-    return old if way == Vec() else way
-
-
-def _turned(way: Vec, angle: float) -> Vec:
-    cos, sin = math.cos(angle), math.sin(angle)
-    return Vec(way.x * cos - way.y * sin, way.x * sin + way.y * cos)
 
 
 class Battle:
@@ -153,106 +133,13 @@ class Battle:
         if dragon.wait > 0:
             dragon.wait -= 1
             return
-        breathed = self._breathe(dragon)
-        dragon.wait = steps(dragon.stats.wait) if breathed else LOOK_AGAIN
-
-    def _breathe(self, dragon: Dragon) -> bool:
-        key = dragon.kind.key
-        if key == EMBER:
-            return self._spit(dragon)
-        if key == FROST:
-            return self._chill(dragon)
-        if key == MOSS:
-            return self._drop(dragon)
-        if key == STORM:
-            return self._cast(dragon)
-        return False  # a hoard breathes no fire: it counts its coin
-
-    def _target(self, dragon: Dragon) -> Foe | None:
-        stats = dragon.stats
-        if stats.keen:
-            return pick(self.horde, dragon.position, stats.reach, dragon.aim)
-        sees = lambda foe: not foe.has(DISGUISED)
-        return pick(self.horde, dragon.position, stats.reach, dragon.aim, sees)
-
-    def _spit(self, dragon: Dragon) -> bool:
-        target = self._target(dragon)
-        if target is None:
-            return False
-        stats = dragon.stats
-        flight = (target.position - dragon.position).length / FIREBALL_SPEED
-        ahead = self.track.at(target.distance + target.rank.speed * target.pace * flight)
-        way = _towards(dragon.position, ahead, dragon.facing)
-        dragon.facing = way
-        for n in range(stats.shots):
-            turned = _turned(way, (n - (stats.shots - 1) / 2) * SPREAD)
-            self.fireballs.append(
-                Fireball(
-                    dragon.position + turned * 0.5,
-                    turned * per_step(FIREBALL_SPEED),
-                    stats.reach + FLIGHT,
-                    stats.damage,
-                    stats.pierce,
-                    stats.burst,
-                    stats.burst_damage,
-                    stats.hot,
-                    dragon.number,
-                )
-            )
-        return True
-
-    def _chill(self, dragon: Dragon) -> bool:
-        stats = dragon.stats
-        near = self.horde.within(dragon.position, stats.reach)
-        if not near:
-            return False
-        for foe in near:
-            self.strike(foe, stats.damage, by=dragon)
-        for foe in self.horde.within(dragon.position, stats.reach):  # (those left, after)
-            foe.slow_down(stats.slow, steps(stats.slow_for))
-            if stats.stun_for:
-                foe.stun(steps(stats.stun_for))
-        self.marks.append(Mark(Look.CHILL, (dragon.position,), stats.reach, made=self.ticks))
-        return True
-
-    def _drop(self, dragon: Dragon) -> bool:
-        stats = dragon.stats
-        if not dragon.road or self.horde.clear:
-            return False
-        for _ in range(stats.piles):
-            distance = self.random.choice(dragon.road)
-            mine = [pile for pile in self.piles if pile.dragon == dragon.number]
-            if len(mine) >= MOST_PILES:
-                self.piles.remove(mine[0])
-            self.piles.append(
-                Pile(
-                    distance,
-                    self.track.at(distance),
-                    stats.thorns,
-                    stats.damage,
-                    stats.slow,
-                    steps(stats.slow_for),
-                    stats.lasting,
-                    dragon=dragon.number,
-                )
-            )
-        dragon.facing = _towards(dragon.position, self.piles[-1].spot, dragon.facing)
-        return True
-
-    def _cast(self, dragon: Dragon) -> bool:
-        target = self._target(dragon)
-        if target is None:
-            return False
-        stats = dragon.stats
-        struck = chain(self.horde, target, stats.leaps, LEAP)
-        dragon.facing = _towards(dragon.position, target.position, dragon.facing)
-        points = (dragon.position, *(foe.position for foe in struck))
-        for foe in struck:
-            if stats.stun_for:
-                foe.stun(steps(stats.stun_for))
-            self.strike(foe, stats.damage, by=dragon)
-        self.marks.append(Mark(Look.BOLT, points, made=self.ticks))
-        return True
+        breath = BREATHS.get(dragon.kind.key)
+        by = Breather(self, dragon)
+        if breath is None or not breath.ready(by):
+            dragon.wait = LOOK_AGAIN
+            return
+        breath.land(by)
+        dragon.wait = steps(breath.launcher(by).wait)
 
     # ----- fireballs and brambles -----
 
@@ -274,7 +161,7 @@ class Battle:
 
     def _burn(self, ball: Fireball) -> bool:
         """Burn the knights ``ball`` meets this step; return whether it's spent."""
-        reach = FIREBALL_SIZE * FIREBALL_SIZE
+        reach = ball.size * ball.size
         by = next((d for d in self.dragons if d.number == ball.dragon), None)
         for foe in list(self.horde.foes):
             if foe.number in ball.burnt:
