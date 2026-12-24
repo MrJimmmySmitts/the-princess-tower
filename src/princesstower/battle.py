@@ -181,8 +181,7 @@ class Battle:
             return False
         stats = dragon.stats
         flight = (target.spot - dragon.spot).length / FIREBALL_SPEED
-        pace = 0.0 if target.stunned else target.rank.speed * (target.slow if target.slowed else 1)
-        ahead = self.track.at(target.distance + pace * flight)
+        ahead = self.track.at(target.distance + target.rank.speed * target.pace * flight)
         way = _towards(dragon.spot, ahead, dragon.facing)
         dragon.facing = way
         for n in range(stats.shots):

@@ -16,6 +16,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tests"))
 
+from arcadekit.conditions import pace
 from arcadekit.vector import Vec
 from recording import STEPS, Look, Scene
 from sketches import Recorder
@@ -37,7 +38,7 @@ def state(game: Siege) -> str:
     battle = game.battle
     return repr((
         game.coin, game.patience, game.score, game.wave, game.roar_charge, game.over, game.won,
-        [(foe.number, foe.key, foe.distance, foe.health, foe.slow if foe.slowed else 1.0,
+        [(foe.number, foe.key, foe.distance, foe.health, pace(foe.effects),
           foe.stunned) for foe in battle.horde.foes],
         [(ball.spot, ball.left, ball.pierce, len(ball.burnt)) for ball in battle.fireballs],
         [(pile.distance, pile.thorns, pile.life) for pile in battle.piles],
