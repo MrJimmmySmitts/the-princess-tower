@@ -2,7 +2,7 @@
 
 Each is a game's variant. Its road is drawn on a field :data:`ACROSS` by
 :data:`DOWN` units, laid out wide; upright on a phone it's the same road with
-across and down swapped (:meth:`~defensekit.track.Track.transposed`), so it fills
+across and down swapped (:meth:`defensekit.frame.Frame.laid`), so it fills
 the screen either way. The road ends at the tower's door. The Moat is the longest
 way round, so the gentlest; the Switchback the shortest, and the hardest.
 """
@@ -11,13 +11,14 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from arcadekit.vector import Vec
 from defensekit.track import Track
 
 ACROSS = 24.0
 DOWN = 16.0
 ROAD = 1.2
 """How wide the road is."""
+KEEP_ROOM = 2.1
+"""The room round the tower's door where no dragon may stand."""
 
 
 @dataclass(frozen=True)
@@ -28,11 +29,6 @@ class Ground:
     name: str
     words: str
     road: Track
-
-    def laid(self, origin: Vec, *, upright: bool = False) -> Track:
-        """Return the road where the field is drawn (from ``origin``), upright or wide."""
-        road = self.road.transposed() if upright else self.road
-        return road.moved(origin)
 
 
 MOAT = Ground(

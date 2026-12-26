@@ -21,6 +21,8 @@ mobile/src/hudkit/
 mobile/src/defensekit/
 mobile/src/menukit/
 mobile/src/settingskit/
+mobile/src/cardkit/
+mobile/src/alloengine/
 # A save made while trying the game (task preview).
 .preview/
 .shots/

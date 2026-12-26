@@ -1,38 +1,45 @@
-"""The game's tables: the grounds, the knights, the waves, the dragons and the princess."""
+"""The game's tables, pinned: the grounds, the knights, the waves, the dragons and the princess."""
 
 from __future__ import annotations
 
-import itertools
+import dataclasses
 import unittest
 
-from arcadekit.vector import Vec
 from defensekit.placing import Blocked
+from defensekit.towers import Kind
 
-from princesstower import layout as at
 from princesstower import words
-from princesstower.dragons import BY_KEY, EMBER, FROST, HOARD, KINDS, MOSS, STORM, sale_price
-from princesstower.grounds import ACROSS, DOWN, GROUNDS, MOAT, VARIANTS, ground_of
-from princesstower.knights import BARON, DISGUISED, FIREPROOF, LADDER, PAGE, PLATE, PRINCE
-from princesstower.layout import layout_for
+from princesstower.dragons import EMBER, FROST, HOARD, KINDS, MOSS, STORM
+from princesstower.grounds import ACROSS, DOWN, GROUNDS, KEEP_ROOM, MOAT, ROAD, VARIANTS, ground_of
+from princesstower.knights import FIRE, LADDER, PLATE, TROUBADOUR
 from princesstower.princess import Princess, roar_seconds, start_coin
-from princesstower.waves import LAST, WAVES, wave
+from princesstower.siege import UPRIGHT, WIDE, setup_for
+from princesstower.waves import LAST, WAVES
+
+
+def numbers(kind: Kind, levels: tuple[int, int], *names: str) -> tuple[object, ...]:
+    """Return ``kind``'s numbers of these ``names``, with the tiers at ``levels`` bought."""
+    stats = dataclasses.asdict(kind.stats(levels))
+    return tuple(round(v, 6) if isinstance(v := stats[name], float) else v for name in names)
 
 
 class GroundTests(unittest.TestCase):
     def test_each_road_runs_from_the_edge_to_a_door_inside_the_grounds(self) -> None:
         for ground in GROUNDS:
             with self.subTest(ground.key):
-                road = ground.laid(Vec())
-                self.assertEqual(road.start.x, 0.0, "it comes in from the left edge")
-                for spot in road.points:
-                    self.assertTrue(0 <= spot.x <= ACROSS and 0 <= spot.y <= DOWN)
-                self.assertGreater(road.length, 30)
+                field = WIDE.laid(ground.road, ROAD, KEEP_ROOM)
+                left, top, right, bottom = field.area
+                self.assertEqual((right - left, bottom - top), (ACROSS, DOWN))
+                self.assertEqual(field.track.start.x, left, "it comes in from the left edge")
+                for spot in field.track.points:
+                    self.assertTrue(left <= spot.x <= right and top <= spot.y <= bottom)
+                self.assertGreater(field.track.length, 30)
 
     def test_upright_the_road_is_turned_on_its_side(self) -> None:
-        wide = MOAT.laid(Vec())
-        upright = MOAT.laid(Vec(1, 1), upright=True)
-        self.assertAlmostEqual(upright.length, wide.length)
-        self.assertEqual(upright.start, Vec(wide.start.y + 1, wide.start.x + 1))
+        wide = WIDE.laid(MOAT.road, ROAD, KEEP_ROOM)
+        upright = UPRIGHT.laid(MOAT.road, ROAD, KEEP_ROOM)
+        self.assertAlmostEqual(upright.track.length, wide.track.length)
+        self.assertEqual(upright.track.start.y, upright.area[1], "in from the top")
 
     def test_an_unknown_ground_is_the_moat(self) -> None:
         self.assertIs(ground_of("nowhere"), MOAT)
@@ -40,101 +47,121 @@ class GroundTests(unittest.TestCase):
 
 
 class KnightTests(unittest.TestCase):
-    def test_the_ladder_s_numbers_are_pinned(self) -> None:
-        self.assertEqual(LADDER.harm(PAGE), 1)
-        self.assertEqual(LADDER.harm(PLATE), 7)
-        self.assertEqual(LADDER.hits(PRINCE), 732, "300, and two dukes of 216")
-        self.assertIn(FIREPROOF, LADDER.ranks[PLATE].tags)
-        self.assertIn(DISGUISED, LADDER.ranks["troubadour"].tags)
-        self.assertLess(LADDER.ranks[BARON].speed, LADDER.ranks[PAGE].speed)
+    def test_every_rank_is_pinned(self) -> None:
+        ranks = {key: (rank.speed, LADDER.harm(key), LADDER.hits(key))
+                 for key, rank in LADDER.ranks.items()}  # fmt: skip
+        self.assertEqual(ranks, {
+            "page": (2.4, 1, 1), "squire": (2.9, 2, 2), "knight": (3.3, 3, 3),
+            "cavalier": (4.6, 4, 4), "troubadour": (3.0, 3, 3), "plate": (2.0, 7, 10),
+            "baron": (1.5, 16, 58), "duke": (1.2, 33, 216), "prince": (0.9, 67, 732),
+        })  # fmt: skip
+
+    def test_only_a_troubadour_hides_and_only_plate_shrugs_off_fire(self) -> None:
+        ranks = LADDER.ranks.values()
+        self.assertEqual([rank.key for rank in ranks if rank.hidden], [TROUBADOUR])
+        self.assertEqual([rank.key for rank in ranks if rank.shrugs], [PLATE])
+        self.assertEqual(LADDER.ranks[PLATE].shrugs, {FIRE})
 
 
 class WaveTests(unittest.TestCase):
-    def test_thirty_waves_that_grow(self) -> None:
-        self.assertEqual(LAST, 30)
+    def test_every_wave_s_strength_is_pinned(self) -> None:
         strength = [sum(LADDER.hits(rank) for _at, rank in w.schedule()) for w in WAVES]
-        self.assertTrue(strength[0] < strength[9] < strength[19] < strength[29], strength)
-        self.assertIs(wave(0), WAVES[0])
-        self.assertIs(wave(99), WAVES[-1])
-        self.assertEqual(len(words.WAVE_LINES), LAST)
+        self.assertEqual(strength, [
+            14, 24, 28, 44, 48, 60, 90, 60, 104, 76, 78, 102, 122, 170, 148,
+            200, 170, 148, 300, 290, 276, 420, 436, 396, 532, 656, 672, 964, 1176, 1364,
+        ])  # fmt: skip
+        self.assertEqual(LAST, 30)
+
+    def test_and_when_its_last_knight_comes(self) -> None:
+        last = [wave.schedule()[-1][0] for wave in WAVES]
+        self.assertEqual(last[:5], [1872, 2208, 1632, 1800, 1500], "steps")
+        self.assertEqual(last[-5:], [1752, 1656, 1710, 1680, 2592])
 
 
 class DragonTests(unittest.TestCase):
     def test_the_five_kinds_and_their_prices(self) -> None:
-        self.assertEqual([kind.key for kind in KINDS], [EMBER, FROST, MOSS, STORM, HOARD])
-        self.assertEqual([kind.cost for kind in KINDS], [200, 300, 380, 550, 650])
-        self.assertEqual([kind.level for kind in KINDS], [1, 1, 1, 3, 5])
-        for kind in KINDS:
-            self.assertEqual(len(kind.paths.paths), 2, kind.key)
-            self.assertTrue(all(len(path) == 3 for path in kind.paths.paths), kind.key)
+        kept = [(kind.key, kind.cost, kind.level, kind.aims) for kind in KINDS]
+        self.assertEqual(kept, [
+            ("ember", 200, 1, True), ("frost", 300, 1, False), ("moss", 380, 1, False),
+            ("storm", 550, 3, True), ("hoard", 650, 5, False),
+        ])  # fmt: skip
+        self.assertEqual(
+            [(kind.worth((0, 0)), kind.worth((3, 1)), kind.worth((1, 3))) for kind in KINDS],
+            [(140, 1316, 1666), (210, 1603, 1309), (266, 1805, 1470), (385, 2695, 2261),
+             (454, 2730, 2079)],
+        )  # fmt: skip
 
-    def test_a_tier_changes_the_stats_and_selling_gives_back_most(self) -> None:
-        ember = BY_KEY[EMBER]
-        base = ember.stats((0, 0))
-        quick = ember.stats((1, 0))
-        self.assertLess(quick.wait, base.wait)
-        self.assertEqual(ember.stats((2, 0)).shots, 2)
-        keen = ember.stats((0, 1))
-        self.assertTrue(keen.keen)
-        self.assertGreater(keen.reach, base.reach)
-        self.assertTrue(ember.stats((0, 3)).hot)
-        self.assertEqual(sale_price(ember, (0, 0)), 140)
-        self.assertEqual(sale_price(ember, (1, 0)), int((200 + 140) * 0.7))
+    def test_ember_s_numbers(self) -> None:
+        names = ("reach", "wait", "damage", "shots", "pierce", "keen", "harm", "burst",
+                 "burst_damage")  # fmt: skip
+        self.assertEqual(numbers(EMBER, (0, 0), *names), (3.6, 0.6, 1, 1, 1, False, FIRE, 0.0, 0))
+        self.assertEqual(numbers(EMBER, (2, 0), *names), (3.6, 0.42, 1, 2, 1, False, FIRE, 0.0, 0))
+        self.assertEqual(numbers(EMBER, (3, 1), *names), (4.6, 0.231, 1, 2, 3, True, FIRE, 0.0, 0))
+        self.assertEqual(numbers(EMBER, (0, 2), *names), (4.6, 0.6, 1, 1, 1, True, FIRE, 1.0, 1))
+        self.assertEqual(numbers(EMBER, (1, 3), *names), (4.6, 0.42, 2, 1, 1, True, "", 1.6, 2))
+        self.assertEqual(numbers(EMBER, (0, 0), "spread"), (12.605071,), "degrees, between twins")
 
-    def test_frost_slows_and_hoard_pays(self) -> None:
-        self.assertGreater(BY_KEY[FROST].stats((0, 0)).slow, 0)
-        self.assertEqual(BY_KEY[FROST].stats((0, 0)).damage, 0)
-        self.assertGreater(BY_KEY[HOARD].stats((0, 0)).gold, 0)
-        self.assertTrue(BY_KEY[HOARD].stats((0, 2)).interest)
+    def test_frost_s_numbers(self) -> None:
+        names = ("reach", "wait", "damage", "slow", "slow_for", "stun_for")
+        self.assertEqual(numbers(FROST, (0, 0), *names), (2.3, 1.3, 0, 0.55, 1.4, 0.0))
+        self.assertEqual(numbers(FROST, (2, 0), *names), (2.3, 1.3, 1, 0.4, 1.4, 0.0))
+        self.assertEqual(numbers(FROST, (3, 1), *names), (3.2, 1.3, 2, 0.4, 1.4, 0.9))
+        self.assertEqual(numbers(FROST, (0, 2), *names), (3.2, 1.3, 0, 0.55, 3.0, 0.0))
+        self.assertEqual(numbers(FROST, (1, 3), *names), (4.4, 0.78, 0, 0.4, 3.0, 0.0))
+
+    def test_moss_s_numbers(self) -> None:
+        names = ("reach", "wait", "damage", "foes", "traps", "most", "lasts", "slow", "slow_for")
+        base = (3.0, 2.0, 1, 5, 1, 8, 20.0, 1.0, 0.0)
+        self.assertEqual(numbers(MOSS, (0, 0), *names), base)
+        self.assertEqual(numbers(MOSS, (2, 0), *names), (3.0, 2.0, 2, 7, 1, 8, 20.0, 1.0, 0.0))
+        self.assertEqual(numbers(MOSS, (3, 1), *names), (4.5, 1.2, 2, 12, 1, 8, 20.0, 1.0, 0.0))
+        self.assertEqual(numbers(MOSS, (0, 2), *names), (4.5, 2.0, 1, 5, 1, 8, 20.0, 0.5, 1.0))
+        self.assertEqual(numbers(MOSS, (1, 3), *names), (4.5, 2.0, 1, 7, 2, 8, 0.0, 0.5, 1.0))
+
+    def test_storm_s_numbers(self) -> None:
+        names = ("reach", "wait", "damage", "leaps", "leap", "keen", "stun_for")
+        self.assertEqual(numbers(STORM, (0, 0), *names), (3.8, 1.4, 1, 3, 1.9, True, 0.0))
+        self.assertEqual(numbers(STORM, (2, 0), *names), (3.8, 1.4, 2, 5, 1.9, True, 0.0))
+        self.assertEqual(numbers(STORM, (3, 1), *names), (5.3, 0.84, 2, 9, 1.9, True, 0.0))
+        self.assertEqual(numbers(STORM, (0, 2), *names), (5.3, 1.4, 1, 3, 1.9, True, 0.35))
+        self.assertEqual(numbers(STORM, (1, 3), *names), (5.3, 0.63, 1, 5, 1.9, True, 0.35))
+
+    def test_hoard_s_numbers(self) -> None:
+        names = ("reach", "damage", "gold", "interest", "pays", "mends")
+        self.assertEqual(numbers(HOARD, (0, 0), *names), (2.6, 0, 70, 0.0, 1, 0))
+        self.assertEqual(numbers(HOARD, (2, 0), *names), (2.6, 0, 210, 0.0, 1, 0))
+        self.assertEqual(numbers(HOARD, (3, 1), *names), (2.6, 0, 430, 0.05, 1, 0))
+        self.assertEqual(numbers(HOARD, (0, 2), *names), (2.6, 0, 70, 0.05, 2, 0))
+        self.assertEqual(numbers(HOARD, (1, 3), *names), (2.6, 0, 120, 0.05, 2, 2))
 
 
 class PrincessTests(unittest.TestCase):
     def test_her_level_hatches_dragons_and_brings_coin_and_a_quicker_roar(self) -> None:
-        self.assertEqual(len(Princess(1).roost), 3)
-        self.assertEqual(len(Princess(3).roost), 4)
-        self.assertEqual(len(Princess(5).roost), 5)
-        self.assertEqual(start_coin(Princess(1)), 650)
+        for level, hatched, coin, seconds in (
+            (1, 3, 650, 45.0), (3, 4, 700, 45.0), (5, 5, 750, 45.0), (6, 5, 775, 45.0),
+            (7, 5, 800, 32.0), (40, 5, 900, 32.0),
+        ):  # fmt: skip
+            with self.subTest(level):
+                setup = setup_for(Princess(level))
+                self.assertEqual(sum(setup.open(kind) for kind in KINDS), hatched)
+                self.assertEqual(setup.coin, coin)
+                self.assertEqual(setup.recharge, seconds)
         self.assertEqual(start_coin(Princess(3)), 700)
-        self.assertEqual(start_coin(Princess(40)), 900)
-        self.assertEqual(roar_seconds(Princess(6)), 45.0)
         self.assertEqual(roar_seconds(Princess(7)), 32.0)
-
-
-class LayoutTests(unittest.TestCase):
-    def test_the_panel_s_parts_sit_apart_and_inside_the_game(self) -> None:
-        for upright in (False, True):
-            layout = layout_for(upright=upright)
-            screen = layout.screen
-            boxes = {key: screen.put(place) for key, place in layout.places.items()}
-            three = [boxes[key] for key in (at.SEND, at.SPEED, at.ROAR)]
-            with self.subTest(upright=upright):
-                for box in (*boxes.values(), layout.field):
-                    self.assertLessEqual(box.right, screen.width)
-                    self.assertLessEqual(box.bottom, screen.height)
-                for box in three:
-                    self.assertFalse(layout.field.holds(box.centre))
-                for a, b in itertools.pairwise(three):
-                    self.assertFalse(a.holds(b.centre))
-
-    def test_upright_is_taller_than_wide(self) -> None:
-        wide, upright = layout_for(), layout_for(upright=True)
-        self.assertGreater(wide.screen.width, wide.screen.height)
-        self.assertGreater(upright.screen.height, upright.screen.width)
-        self.assertTrue(upright.upright)
 
 
 class WordsTests(unittest.TestCase):
     def test_she_has_a_word_for_everything(self) -> None:
         self.assertEqual(set(words.BLOCKED), set(Blocked))
+        self.assertEqual(len(words.WAVE_LINES), LAST)
         self.assertEqual(words.wave_line(1), words.WAVE_LINES[0])
         self.assertEqual(words.wave_line(40), words.WAVE_LINES[-1])
-        endings = {
-            words.ending(won=True, wave=30),
-            words.ending(won=False, wave=29),
-            words.ending(won=False, wave=2),
-            words.ending(won=False, wave=12),
+        endings = {wave: words.ending(won=False, wave=wave) for wave in (2, 3, 4, 27, 28, 29)} | {
+            30: words.ending(won=True, wave=30)
         }
-        self.assertEqual(len(endings), 4)
+        self.assertEqual(len(set(endings.values())), 4)
+        self.assertEqual((endings[3], endings[27]), (endings[2], endings[4]))
+        self.assertEqual(endings[28], endings[29])
 
 
 if __name__ == "__main__":

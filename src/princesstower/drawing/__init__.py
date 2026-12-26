@@ -1,7 +1,6 @@
-"""The game drawn with a sketchkit sketch, in simple shapes and the theme's colours (no toolkit).
+"""The game's art, in simple shapes and the theme's colours (no toolkit).
 
-:mod:`~princesstower.drawing.game` draws it all, from :mod:`~princesstower.drawing.grounds`
-(the lawn, the road, the tower), :mod:`~princesstower.drawing.creatures` (knights,
-dragons, and what flies between them) and :mod:`~princesstower.drawing.panel` (the
-roost, the card, the buttons), in :mod:`~princesstower.drawing.shades`' colours.
+:class:`~princesstower.drawing.look.TowerLook` is all of it: defensekit's own look, with the
+gate, the keep (:mod:`~princesstower.drawing.keep`), the knights and the dragons drawn this
+game's way, in :mod:`~princesstower.drawing.shades`' colours.
 """

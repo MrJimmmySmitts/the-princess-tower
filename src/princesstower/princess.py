@@ -4,15 +4,13 @@ The level only helps. It hatches dragons (Storm at :data:`~princesstower.dragons
 level 3, Hoard at 5), starts her with a little more coin (:func:`start_coin`), and
 from :data:`QUICK_ROAR_AT` her own dragon, the old one curled round the tower,
 roars again sooner (:func:`roar_seconds`). On its own the game raises it from the
-waves held (:mod:`princesstower.keeper`); an app may bring its own instead (such
+waves held (:mod:`princesstower.progress`); an app may bring its own instead (such
 as a character's level).
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
-
-from princesstower.dragons import KINDS, Kind
 
 START_COIN = 650
 COIN_A_LEVEL = 25
@@ -27,15 +25,6 @@ class Princess:
     """The princess's level."""
 
     level: int = 1
-
-    def hatched(self, kind: Kind) -> bool:
-        """Return whether a dragon of ``kind`` has hatched for her yet."""
-        return self.level >= kind.level
-
-    @property
-    def roost(self) -> tuple[Kind, ...]:
-        """Return the kinds of dragon she can place."""
-        return tuple(kind for kind in KINDS if self.hatched(kind))
 
 
 def start_coin(princess: Princess) -> int:

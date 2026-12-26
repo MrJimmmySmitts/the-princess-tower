@@ -47,23 +47,20 @@ Everything but `desktop/` and `phone/` is toolkit-free (`tests/test_layout.py` c
 
 | Module | What's in it |
 | --- | --- |
-| `siege` | A game: the arcadekit game holding the coin, patience, waves, Auto, Fast and the roar |
-| `battle` | The fight, step by step: the horde on the road, the dragons ready to breathe, fireballs and brambles |
-| `breaths` | What each kind of dragon does, an arcadekit `Action` each, and a dragon as they see it |
-| `orders` | What the player does: clicks and taps on the field and the panel, and the keys |
+| `siege` | A game: defensekit's `DefenceGame` of all that's below, wide (a computer) and upright (a phone) |
 | `knights`, `waves` | The ranks of knight (defensekit's `Ladder`) and the thirty waves |
-| `dragons`, `dragon` | The five kinds, their two upgrade paths each, and one placed on the field |
-| `missiles` | Fireballs, brambles, and the marks drawn for a bolt, a chill, a burst or a roar |
-| `grounds`, `layout` | The three roads, and where everything sits (hudkit places) wide (a computer) and upright (a phone) |
-| `princess`, `words` | What her level brings, and what she says (aloofly) |
-| `drawing/` | The game drawn in simple shapes through sketchkit's `Sketch`: `grounds`, `creatures`, `shades`, `game`, and `panel`, a hudkit `Hud` of a piece for each button (what shows is what can be clicked) |
-| `save`, `keeper` | The save file (checked as it's read), and the host arcadeshell's screens are given over it |
+| `dragons` | The five kinds and their two upgrade paths each, described as defensekit `Kind`s, and the old dragon's roar |
+| `grounds` | The three roads |
+| `princess`, `words` | What her level brings, and what she says (aloofly) of what happens |
+| `drawing/` | The game's art, in simple shapes: `look`, defensekit's `DefenceLook` with the knights and dragons drawn this game's way, `keep` and `shades` |
+| `progress` | What's kept between games: the level, the records and the games won, in alloengine's save |
 | `spec`, `app`, `palette`, `embed` | The game as arcadeshell shows it, standing alone, its colours, and what another app takes |
 | `desktop/`, `phone/` | The Qt window and the Flet app |
 
-The libraries are from [alloworld-kits](https://github.com/MrJimmmySmitts/alloworld-kits)
-(`defensekit` was made for this game: roads, hordes in layers, waves, aims, upgrade
-paths and placing), pinned by tag in `requirements/libs.txt`, by range in
+The game is made of AlloEngine's parts, from
+[alloworld-kits](https://github.com/MrJimmmySmitts/alloworld-kits): `defensekit` plays the
+siege and shows it (the battle, the towers, the coin and waves, the panel, clicks, taps and
+keys), and `alloengine` keeps the save and stands the app alone. They're pinned by tag in `requirements/libs.txt`, by range in
 `pyproject.toml`. Number Go Up brings the game in through `princesstower.embed`.
 
 ## Licence

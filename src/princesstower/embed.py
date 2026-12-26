@@ -1,7 +1,7 @@
 """The Princess' Tower inside another app (Number Go Up): all it takes, in one place (no toolkit).
 
-The game itself, without the standalone save, its progress or its keeper
-(:mod:`princesstower.keeper`, :mod:`princesstower.save`) and without the apps
+The game itself, without what it keeps when it stands alone
+(:mod:`princesstower.progress`) and without the apps
 (:mod:`princesstower.desktop`, :mod:`princesstower.phone`): the host app keeps its
 own player, save and menus.
 

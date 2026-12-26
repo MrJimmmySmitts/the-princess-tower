@@ -2,24 +2,21 @@
 
 One :class:`~arcadeshell.spec.GameSpec` for the computer (the grounds laid out
 wide, the panel beside them) and a copy for the phone (upright, the panel
-beneath): the three grounds, the drawing, the keys and how to play. An app that
+beneath): alloengine's for a tower defence, with the three grounds and how to play. An app that
 brings the game into its own (with its own key, name or level) makes a copy with
 :func:`dataclasses.replace`.
 """
 
 from __future__ import annotations
 
-from collections.abc import Mapping
 from dataclasses import replace
 
-from arcadekit.core import Control
+from alloengine.defence import defence_spec
 from arcadeshell.spec import GameSpec
 
-from princesstower.drawing.game import draw_game
 from princesstower.grounds import VARIANTS
-from princesstower.layout import layout_for
 from princesstower.princess import Princess
-from princesstower.siege import Siege
+from princesstower.siege import UPRIGHT, WIDE, Siege
 from princesstower.words import READY
 
 
@@ -32,34 +29,6 @@ def make_upright(seed: int, variant: str, princess: Princess | None = None) -> S
     """Return a new game on the grounds ``variant``, laid out upright for a phone."""
     return Siege(seed, variant, princess, upright=True)
 
-
-def says(game: Siege) -> str:
-    """Return what the princess is saying, for the banner."""
-    return game.words()
-
-
-def patience(game: Siege) -> str:
-    """Return the patience she has left, for the score bar."""
-    return str(game.patience)
-
-
-KEYS: Mapping[str, Control] = {
-    "Return": Control.ACTION,  # the next wave (once it's over, a new game)
-    "Enter": Control.ACTION,
-    "X": Control.ALT,
-    "Left": Control.LEFT,
-    "A": Control.LEFT,
-    "Right": Control.RIGHT,
-    "D": Control.RIGHT,
-    "Up": Control.UP,
-    "W": Control.UP,
-    "Down": Control.DOWN,
-    "S": Control.DOWN,
-    "T": Control.DASH,
-    "F": Control.BOOST,
-    "R": Control.USE,
-}
-"""Enter sends a wave; the arrows (or WASD) pick a dragon and buy its tiers."""
 
 CONTROLS = (
     "Click a dragon in the roost, then the grass, to place it  ·  click a dragon to see its"
@@ -91,28 +60,19 @@ TOUCH_HELP = (
 )
 """How to play, on the phone."""
 
-SPEC: GameSpec[Siege] = GameSpec(
-    key="princesstower",
-    name="The Princess' Tower",
-    make=make,
-    draw=draw_game,
+SPEC: GameSpec[Siege] = defence_spec(
+    "princesstower",
+    "The Princess' Tower",
+    make,
+    WIDE,
     icon="🏰",
     ready=READY + " (Enter)",
+    touch_ready=READY,
     variants=VARIANTS,
     status_caption="PATIENCE",
-    status=patience,
-    over_banner=False,
-    banner_at=layout_for().banner_at,
-    says=says,
     controls=CONTROLS,
-    keys=KEYS,
-    follows_mouse=True,
     touch_help=TOUCH_HELP,
-    touch_ready=READY,
-    taps=True,
 )
 """The grounds laid out wide, the Moat first."""
-PHONE: GameSpec[Siege] = replace(
-    SPEC, make=make_upright, banner_at=layout_for(upright=True).banner_at
-)
+PHONE: GameSpec[Siege] = replace(SPEC, make=make_upright, banner_at=UPRIGHT.banner_at)
 """The same, upright, to fill a phone held the usual way."""

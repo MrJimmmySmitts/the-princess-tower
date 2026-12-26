@@ -90,11 +90,11 @@ thirty takes thought, which is the point.
 
 ## Built on
 
-alloworld-kits: `arcadekit` (fixed steps, seeded chance), `sketchkit` (the drawing),
-`arcadeshell` (the screens on both), `hudkit` (the panel),
-`savekit`, `recordkit`, and `defensekit`, made for
-this game: tracks, layered hordes, waves, aims, upgrade paths and placing, general enough
-for any tower defence game.
+AlloEngine, and nothing else (alloworld-kits): `defensekit` for all of the siege (the field,
+the towers and what they do, the match, the panel), `alloengine` for the save, the level and
+the app alone, over `arcadekit` (fixed steps, seeded chance), `sketchkit` (the drawing) and
+`arcadeshell` (the screens on both). The game itself is only its knights, waves, dragons,
+grounds, words and art.
 
 ## Build order
 

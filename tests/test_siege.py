@@ -1,4 +1,4 @@
-"""The game: waves sent and held, patience lost, the end, the speed, Auto and the roar."""
+"""A siege: the numbers it's played to, what each dragon does to the knights, and her words."""
 
 from __future__ import annotations
 
@@ -6,148 +6,160 @@ import unittest
 
 from arcadekit.core import Phase
 from arcadekit.vector import Vec
-from defensekit.waves import Spawner, Wave
+from games import GRASS, beside, calm_wave, facing, on, stood
 
 from princesstower import siege as rules
-from princesstower.dragon import Dragon
-from princesstower.dragons import BY_KEY, EMBER, HOARD
-from princesstower.knights import PAGE, PLATE
+from princesstower import words
+from princesstower.dragons import EMBER, FROST, HOARD, MOSS, STORM
 from princesstower.princess import Princess
 from princesstower.siege import Siege
 from princesstower.waves import LAST
-from princesstower.words import LEAK, ROAR_RESTING, wave_line
-
-GRASS = Vec(10.5, 4.5)  # on the Moat, between two stretches of road
-
-
-def calm_wave(game: Siege) -> None:
-    """Send the next wave, with nobody in it."""
-    game.send()
-    game.spawner = Spawner(Wave(()))
-
-
-def until_held(game: Siege, most: int = 120 * 120) -> None:
-    for _ in range(most):
-        if not game.fighting or game.over:
-            return
-        game.step()
 
 
 class SiegeTests(unittest.TestCase):
     def test_it_waits_ready_until_the_first_wave(self) -> None:
         game = Siege(1)
         self.assertIs(game.phase, Phase.READY)
-        self.assertEqual((game.coin, game.patience, game.wave), (650, 100, 0))
-        self.assertFalse(game.fighting)
+        self.assertEqual((game.coin, game.lives, game.wave), (650, 100, 0))
+        self.assertEqual(game.princess, Princess(1))
         game.send()
         self.assertIs(game.phase, Phase.PLAYING)
-        self.assertEqual(game.wave, 1)
-        self.assertTrue(game.fighting)
-        self.assertEqual(game.words(), wave_line(1))
-        game.send()
-        self.assertEqual(game.wave, 1, "not while one is on")
+        self.assertEqual(game.note, words.WAVE_LINES[0])
+        self.assertEqual(Siege(1, "garden").ground.key, "garden")
+        self.assertTrue(Siege(1, upright=True).frame.upright)
 
-    def test_a_wave_held_pays_and_scores(self) -> None:
+    def test_two_embers_hold_the_first_wave_which_pays_and_scores(self) -> None:
         game = Siege(2)
-        game.battle.add(Dragon(BY_KEY[EMBER], GRASS, 1))
-        game.battle.add(Dragon(BY_KEY[EMBER], Vec(14.5, 4.5), 2))
+        stood(game, EMBER)
+        stood(game, EMBER, at=Vec(14.5, 4.5))
         game.send()
-        until_held(game)
-        self.assertFalse(game.fighting)
-        self.assertEqual(game.patience, rules.PATIENCE, "two embers hold the first wave")
-        self.assertEqual(game.coin, 650 + 14 + rules.WAVE_PAY + 1, "a coin a page, and pay")
-        self.assertEqual(game.score, 14 + rules.WAVE_SCORE)
+        while game.fighting:
+            game.step()
+        self.assertEqual(game.lives, 100)
+        self.assertEqual(game.coin, 650 + 14 + 100 + 1, "a coin a page, and pay")
+        self.assertEqual(game.score, 14 + 25)
 
-    def test_a_hoard_pays_its_gold_and_interest(self) -> None:
-        game = Siege(3, princess=Princess(5))
-        game.battle.add(Dragon(BY_KEY[HOARD], GRASS, 1, levels=(0, 2)))
-        calm_wave(game)
-        game.step()
-        stats = BY_KEY[HOARD].stats((0, 2))
-        interest = min(int(750 * rules.INTEREST), rules.MOST_INTEREST)
-        self.assertEqual(game.coin, 750 + rules.WAVE_PAY + 1 + stats.gold + interest)
-
-    def test_knights_at_the_door_cost_patience_until_she_s_rescued(self) -> None:
-        game = Siege(4)
-        game.send()
-        game.battle.horde.add(PLATE, game.battle.track.length - 0.01)
-        game.step()
-        self.assertEqual(game.patience, rules.PATIENCE - 7, "plate is seven layers")
-        self.assertEqual(game.words(), LEAK)
-        game.patience = 3
-        game.battle.horde.add(PLATE, game.battle.track.length - 0.01)
-        game.step()
-        self.assertTrue(game.over)
-        self.assertFalse(game.won)
-        self.assertEqual(game.patience, 0)
-        self.assertIn("Rescued", game.words())
+    def test_a_hoard_pays_its_gold_and_interest_to_a_most(self) -> None:
+        for coin, interest in ((750, 37), (90_000, rules.MOST_INTEREST)):
+            game = Siege(3, princess=Princess(5))
+            game.coin = coin
+            stood(game, HOARD, (0, 1))
+            calm_wave(game)
+            game.step()
+            self.assertEqual(game.coin, coin + 100 + 1 + 70 + interest)
+        self.assertEqual(rules.MOST_INTEREST, 120)
 
     def test_holding_the_last_wave_wins_with_patience_scored(self) -> None:
         game = Siege(5)
         game.wave = LAST - 1
         calm_wave(game)
         game.step()
-        self.assertTrue(game.over)
         self.assertTrue(game.won)
-        self.assertEqual(game.score, rules.WAVE_SCORE + rules.PATIENCE * rules.PATIENCE_SCORE)
-        game.step()
-        self.assertEqual(game.wave, LAST)
+        self.assertEqual(game.score, 25 + 100 * 10)
+        self.assertEqual(game.note, words.ending(won=True, wave=LAST))
 
-    def test_fast_plays_two_steps_at_once(self) -> None:
-        game = Siege(6)
-        game.send()
-        game.step()
-        self.assertEqual(game.battle.ticks, 1)
-        game.fast = True
-        game.step()
-        self.assertEqual(game.battle.ticks, 3)
-
-    def test_with_auto_the_next_wave_follows_by_itself(self) -> None:
-        game = Siege(7)
-        game.auto = True
+    def test_the_roar_takes_a_layer_off_everyone_and_stuns_them(self) -> None:
+        game = Siege(8, princess=Princess(7))
         calm_wave(game)
+        game.battle.horde.add("prince", 0.0)
+        on(game, 31.9)
+        game.use_power()
+        self.assertEqual(game.note, words.ROAR_RESTING)
+        on(game, 0.2)
+        game.battle.horde.add("knight", 5.0)
+        game.use_power()
+        prince, knight = sorted(game.battle.horde.foes, key=lambda foe: foe.key)
+        self.assertEqual((prince.key, prince.health), ("prince", 299))
+        self.assertEqual(knight.key, "squire")
+        on(game, 1.9)
+        self.assertTrue(prince.stunned)
+        on(game, 0.2)
+        self.assertFalse(prince.stunned, "two seconds")
+
+
+class DragonTests(unittest.TestCase):
+    def test_ember_spits_fire_that_only_white_heat_gets_through_plate(self) -> None:
+        for levels, hurt in (((0, 0), False), ((3, 0), False), ((0, 3), True)):
+            game, _ember = facing(EMBER, "plate", levels)
+            on(game, 0.5)
+            with self.subTest(levels):
+                self.assertEqual(game.battle.horde.foes[0].health < 4, hurt)
+
+    def test_only_keen_eyes_aim_at_a_troubadour(self) -> None:
+        for kind, levels, beaten in ((EMBER, (0, 0), 0), (EMBER, (0, 1), 1), (STORM, (0, 0), 1)):
+            game, dragon = facing(kind, "troubadour", levels)
+            on(game, 0.3)
+            with self.subTest(kind=kind.key, levels=levels):
+                self.assertEqual(dragon.beaten, beaten)
+
+    def test_frost_slows_who_is_near(self) -> None:
+        game, _frost = facing(FROST, "plate")
         game.step()
-        self.assertFalse(game.fighting)
-        self.assertEqual(game.waiting, rules.AUTO_WAIT)
-        for _ in range(rules.AUTO_WAIT):
-            game.step()
-        self.assertTrue(game.fighting)
-        self.assertEqual(game.wave, 2)
+        self.assertTrue(game.battle.horde.foes[0].slowed)
+        self.assertEqual(game.battle.horde.foes[0].health, 4, "it doesn't sting yet")
 
-    def test_the_roar_needs_her_breath_and_a_wave(self) -> None:
-        game = Siege(8)
+    def test_moss_leaves_brambles_on_the_road(self) -> None:
+        game, moss = facing(MOSS, "prince")
+        game.step()
+        self.assertEqual([trap.by is moss for trap in game.battle.traps], [True])
+
+    def test_storm_s_bolt_leaps_to_four(self) -> None:
+        game, storm = facing(STORM, "knight")
+        for _ in range(5):
+            beside(game, storm, "knight")
+        game.step()
+        self.assertEqual(storm.beaten, 4)
+
+    def test_a_knight_beaten_near_a_glinting_hoard_pays_double(self) -> None:
+        game, _hoard = facing(HOARD, "page", (0, 2))
+        game.battle.strike(game.battle.horde.foes[0], 1)
+        self.assertEqual(game.battle.takings().coin, 2)
+
+
+class WordsTests(unittest.TestCase):
+    def leak(self, game: Siege) -> str:
+        game.battle.horde.add("plate", game.battle.track.length - 0.01)
+        game.step()
+        return game.note
+
+    def test_knights_at_the_door_cost_patience_until_she_s_rescued(self) -> None:
+        game = Siege(4)
         game.send()
-        game.roar()
-        self.assertFalse(game.battle.marks)
-        game.roar_charge = game.roar_full
-        self.assertTrue(game.roar_ready)
-        foe = game.battle.horde.add("knight", 5.0)
-        game.roar()
-        self.assertEqual(game.roar_charge, 0)
-        self.assertNotIn(foe, game.battle.horde.foes)
-        self.assertEqual([f.key for f in game.battle.horde.foes], ["squire"])
-        self.assertTrue(game.battle.horde.foes[0].stunned, "stunned still")
-        self.assertTrue(ROAR_RESTING)
+        for number in range(1, 5):
+            on(game, 3.1)
+            said = self.leak(game)
+            self.assertEqual(game.lives, 100 - 7 * number, "plate is seven layers")
+            self.assertEqual(said, words.LEAK if number <= 3 else "", "then she only sighs")
+        game.lives = 3
+        self.assertEqual(self.leak(game), "Rescued by a page. I shall never live it down.")
+        self.assertTrue(game.over)
+        self.assertEqual((game.lives, game.won), (0, False))
 
-    def test_a_line_fades(self) -> None:
-        game = Siege(9)
-        game.send()
-        game.say("Hm.")
-        for _ in range(rules.SAID):
-            game.step()
-        self.assertEqual(game.words(), "")
+    def test_what_she_says_of_what_you_buy_and_place(self) -> None:
+        game = Siege(1)
+        game.place(STORM, GRASS)
+        self.assertEqual(game.note, "That one hasn't hatched yet: level 3.")
+        game.place(EMBER, game.battle.track.at(5.0))
+        self.assertEqual(game.note, "Not on the road, darling.")
+        game.coin = 0
+        game.place(EMBER, GRASS)
+        self.assertEqual(game.note, words.TOO_DEAR)
+        game.picked = stood(game, EMBER, (3, 1))
+        game.buy(0)
+        self.assertEqual(game.note, words.TOP)
+        game.buy(1)
+        self.assertEqual(game.note, words.SHUT)
+        game.sell_picked()
+        self.assertEqual(game.note, "Again to sell, for 1316.")
 
-    def test_the_same_seed_plays_the_same(self) -> None:
-        def play(seed: int) -> tuple[int, int, int]:
-            game = Siege(seed)
-            game.battle.add(Dragon(BY_KEY["moss"], Vec(10.5, 8.5), 1))
-            game.send()
-            until_held(game)
-            return game.coin, game.patience, game.score
-
-        self.assertEqual(play(11), play(11))
-        self.assertEqual(Siege(1, "garden").ground.key, "garden")
-        self.assertIsNotNone(PAGE)
+    def test_on_a_phone_a_tap_shows_and_the_second_places(self) -> None:
+        game = Siege(1, upright=True)
+        game.pick_kind(EMBER)
+        spot = (game.frame.field.x + 4.5, game.frame.field.y + 10.5)
+        game.point(*spot)
+        self.assertEqual((game.note, len(game.battle.towers)), (words.TAP_AGAIN, 0))
+        game.point(*spot)
+        self.assertEqual([tower.kind for tower in game.battle.towers], [EMBER])
 
 
 if __name__ == "__main__":

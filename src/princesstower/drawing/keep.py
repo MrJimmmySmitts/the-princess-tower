@@ -1,9 +1,8 @@
-"""The grounds drawn: the lawn, the road, the tower, the princess and her old dragon (no toolkit).
+"""The tower drawn: the keep, the princess, and her old dragon curled round it (no toolkit).
 
-All of it is simple shapes. The tower is a round keep seen from above, its
-battlements round the rim; the princess a face and a crown on its roof; her old
-dragon curled round it, her head lifted (and ringed) while she has the breath
-to roar.
+All of it is simple shapes. The tower is a round keep seen from above, its battlements
+round the rim; the princess a face and a crown on its roof; her old dragon curled round
+it, her head lifted (and ringed) while she has the breath to roar.
 """
 
 from __future__ import annotations
@@ -16,38 +15,16 @@ from sketchkit.palette import mix
 from sketchkit.sketch import Sketch
 
 from princesstower.drawing import shades
-from princesstower.grounds import ROAD
-from princesstower.siege import Siege
 
 KEEP = 1.25  # the tower's radius
 CRENELS = 10
 COILS = 8  # the old dragon's body, in pieces
 
 
-def lawn(sketch: Sketch, game: Siege) -> None:
-    """Draw the grass and the road across it, with a gate where the knights come in."""
+def keep(sketch: Sketch, door: Vec, *, roars: bool) -> None:
+    """Draw the keep at ``door``, the princess on top and her dragon round it, ready to roar."""
     colours = sketch.colours
-    field = game.layout.field
-    sketch.box(*field.sides, fill=shades.lawn(colours),
-               line=colours.border, radius=0.3)  # fmt: skip
-    points = game.battle.track.points
-    edge = sketch.pixels(ROAD + 0.16)
-    middle = sketch.pixels(ROAD)
-    for a, b in itertools.pairwise(points):
-        sketch.line(a, b, colour=shades.road_edge(colours), width=edge)
-    for a, b in itertools.pairwise(points):
-        sketch.line(a, b, colour=shades.road(colours), width=middle)
-    start = points[0]
-    across = (points[1] - start).normalised().perpendicular() * (ROAD / 2 + 0.25)
-    for post in (start + across, start - across):
-        sketch.box(post.x - 0.18, post.y - 0.18, 0.36, 0.36, fill=colours.muted, radius=0.08)
-
-
-def tower(sketch: Sketch, game: Siege) -> None:
-    """Draw the keep at the road's end, the princess on top and her dragon round it."""
-    colours = sketch.colours
-    door = game.tower
-    _old_dragon(sketch, game, door)
+    _old_dragon(sketch, door, roars=roars)
     sketch.circle(door, KEEP, fill=colours.raised, line=colours.muted)
     for n in range(CRENELS):
         angle = 2 * math.pi * n / CRENELS
@@ -62,7 +39,7 @@ def tower(sketch: Sketch, game: Siege) -> None:
     sketch.shape(crown, fill=colours.amber, line=colours.amber, width=1.0)
 
 
-def _old_dragon(sketch: Sketch, game: Siege, door: Vec) -> None:
+def _old_dragon(sketch: Sketch, door: Vec, *, roars: bool) -> None:
     """Draw the old dragon curled round the keep: a tapering body, wings, and her head."""
     colours = sketch.colours
     colour = colours.primary
@@ -88,7 +65,7 @@ def _old_dragon(sketch: Sketch, game: Siege, door: Vec) -> None:
         horn = head - face * 0.15 + side * (0.25 * sign)
         sketch.shape([horn, horn - face * 0.4 + side * (0.12 * sign), horn + side * (0.1 * sign)],
                      fill=colours.amber, line=colours.amber, width=1.0)  # fmt: skip
-    if game.roar_ready:
+    if roars:
         sketch.circle(head, 0.8, line=colour)
     sketch.circle(head, 0.48, fill=colour, line=mix(colour, colours.text, 0.35))
     for sign in (1, -1):

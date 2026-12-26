@@ -19,27 +19,27 @@ from PySide6.QtGui import QColor, QGuiApplication, QImage, QPainter
 from sketchkit.fit import Fit
 from sketchkit.qt.sketch import QtSketch
 
-from princesstower import orders
-from princesstower.dragons import BY_KEY
-from princesstower.drawing.game import draw_game
+from princesstower.dragons import KINDS
 from princesstower.palette import DARK, LIGHT
 from princesstower.princess import Princess
 from princesstower.siege import Siege
+from princesstower.spec import SPEC
 
 ROOT = Path(__file__).resolve().parent.parent
+BY_KEY = {kind.key: kind for kind in KINDS}
 PIXELS = {False: (1400, 760), True: (600, 1180)}
 
 
 def placed(game: Siege, spots: list[tuple[str, float, float]]) -> None:
     """Place dragons of the kinds named at each (across, down) share of the field."""
-    field = game.layout.field
+    field = game.frame.field
     game.coin += 5000
     for key, across, down in spots:
-        if game.layout.upright:
+        if game.frame.upright:
             across, down = down, across
-        orders.pick_kind(game, BY_KEY[key])
-        orders.place(game, Vec(field.x + across * field.width, field.y + down * field.height))
-        orders.let_go(game)
+        game.pick_kind(BY_KEY[key])
+        game.place_at(Vec(field.x + across * field.width, field.y + down * field.height))
+        game.let_go_of_it()
 
 
 def played(seconds: float, game: Siege) -> Siege:
@@ -55,15 +55,15 @@ def moments(upright: bool) -> dict[str, Siege]:
     fight = Siege(2, "garden", Princess(5), upright=upright)
     placed(fight, [("ember", 0.3, 0.33), ("frost", 0.62, 0.36), ("moss", 0.5, 0.65),
                    ("storm", 0.9, 0.5), ("hoard", 0.1, 0.65), ("ember", 0.7, 0.66)])  # fmt: skip
-    fight.picked = fight.battle.dragons[0]
-    orders.buy(fight, 1)
-    orders.buy(fight, 1)
+    fight.picked = fight.battle.towers[0]
+    fight.buy(1)
+    fight.buy(1)
     fight.wave = 9
     fight.send()
     played(9, fight)
     placing = Siege(3, "switchback", Princess(1), upright=upright)
-    orders.pick_kind(placing, BY_KEY["ember"])
-    field = placing.layout.field
+    placing.pick_kind(BY_KEY["ember"])
+    field = placing.frame.field
     placing.ghost = Vec(field.x + field.width * 0.4, field.y + field.height * 0.3)
     lost = Siege(4, "switchback", Princess(1), upright=upright)
     lost.wave = 12
@@ -74,12 +74,12 @@ def moments(upright: bool) -> dict[str, Siege]:
 
 def draw(game: Siege, light: bool, path: Path) -> None:
     """Draw ``game`` to a PNG at ``path``."""
-    width, height = PIXELS[game.layout.upright]
+    width, height = PIXELS[game.frame.upright]
     image = QImage(width, height, QImage.Format.Format_ARGB32)
     colours = LIGHT if light else DARK
     image.fill(QColor(colours.bg))
     painter = QPainter(image)
-    draw_game(QtSketch(painter, Fit.of(game.width, game.height, width, height, 8), colours), game)
+    SPEC.draw(QtSketch(painter, Fit.of(game.width, game.height, width, height, 8), colours), game)
     painter.end()
     image.save(str(path))
 

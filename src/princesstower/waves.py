@@ -26,7 +26,7 @@ from princesstower.knights import (
 
 
 def _wave(*groups: tuple[str, int, float, float]) -> Wave:
-    return Wave(tuple(Group(rank, count, gap, start) for rank, count, gap, start in groups))
+    return Wave.of(*(Group(*group) for group in groups))
 
 
 WAVES: tuple[Wave, ...] = (
@@ -64,8 +64,3 @@ WAVES: tuple[Wave, ...] = (
 """Every wave, in the order they come."""
 LAST = len(WAVES)
 """Hold this many waves, and the knights give up."""
-
-
-def wave(number: int) -> Wave:
-    """Return wave ``number`` (counted from 1; past the last, the last again)."""
-    return WAVES[min(max(number, 1), LAST) - 1]

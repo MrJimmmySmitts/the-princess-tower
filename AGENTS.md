@@ -10,8 +10,11 @@ thirty waves of knights. Free and offline-only: no accounts, servers or tracking
 
 - `src/princesstower/`: the game. Everything but `desktop/` (Qt) and `phone/` (Flet) is
   toolkit-free; `tests/test_layout.py` checks it.
-- The libraries are alloworld-kits' (`arcadekit`, `sketchkit`, `arcadeshell`, `defensekit`,
-  `hudkit`, `savekit`, `recordkit`): `pyproject.toml` asks for each by version range, and
+- The game is made with AlloEngine alone: the engine holds every mechanic, and what's here is
+  content (numbers, words, art, waves) and how it's put together. When something new doesn't
+  fit a part, the engine grows; it isn't written here.
+- The libraries are alloworld-kits' (`alloengine`, `defensekit`, `arcadekit`, `sketchkit`,
+  `arcadeshell`): `pyproject.toml` asks for each by version range, and
   `requirements/libs.txt` pins the tag the game is tested on. Code general enough for another game goes there, not here:
   don't write what the kits (or a well-known library) already do.
 - The numbers that make the game (prices, reaches, waits, the waves, the knights' speeds)
@@ -31,12 +34,12 @@ thirty waves of knights. Free and offline-only: no accounts, servers or tracking
   tests too), dead code (vulture, with a checked allow-list), dependencies, bandit, and
   the tests with coverage (at least 90%).
 - **Suppressions say why**: `# noqa: N802 - Qt's name`.
-- **Data from outside is hostile until checked**: the save file is read through
-  `Save.from_dict`, which refuses anything of another shape or size; test it with
-  something hostile.
+- **Data from outside is hostile until checked**: the save file is read by
+  alloengine's keeper, as `progress.py` describes it, which refuses anything of another
+  shape or size; test it with something hostile.
 - **No secrets in the repository**: signing keys and passwords stay in Actions secrets.
 - **Tests** for every change, at the level where it can break: the rules, the grounds,
-  the save, the keeper, the drawing, the desktop window (Qt offscreen) and the phone
+  what's kept (`progress.py`), the drawing, the desktop window (Qt offscreen) and the phone
   screen (a stand-in page).
 - **Versions** have three parts, [Full Release].[Major Update].[Minor Update] (`0.12.3`),
   and never a fourth. Full Release stays 0 until the game is finished: 1.0.0 is the
