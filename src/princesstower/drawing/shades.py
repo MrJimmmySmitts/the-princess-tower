@@ -9,7 +9,6 @@ from __future__ import annotations
 
 from sketchkit.palette import Palette, mix
 
-from princesstower.dragons import EMBER, FROST, HOARD, MOSS, STORM
 from princesstower.knights import (
     BARON,
     CAVALIER,
@@ -31,11 +30,12 @@ def frost(colours: Palette) -> str:
 def dragon(key: str, colours: Palette) -> str:
     """Return the colour of a dragon of kind ``key``."""
     shades = {
-        EMBER: colours.red,
-        FROST: frost(colours),
-        MOSS: colours.green,
-        STORM: colours.purple,
-        HOARD: colours.amber,
+        "ember": colours.red,
+        "frost": frost(colours),
+        "moss": colours.green,
+        "storm": colours.purple,
+        "hearth": mix(colours.amber, colours.text, 0.6),
+        "hoard": colours.amber,
     }
     return shades.get(key, colours.primary)
 
@@ -59,16 +59,6 @@ def knight(key: str, colours: Palette) -> str:
 def lawn(colours: Palette) -> str:
     """Return the grass."""
     return mix(colours.surface, colours.green, 0.07)
-
-
-def road(colours: Palette) -> str:
-    """Return the road: a gravel path."""
-    return mix(colours.track, colours.amber, 0.16)
-
-
-def road_edge(colours: Palette) -> str:
-    """Return the road's edge."""
-    return mix(colours.border, colours.amber, 0.2)
 
 
 def wing(colour: str, colours: Palette) -> str:

@@ -2,11 +2,17 @@
 
 She is not in need of rescue, and finds the whole business tiresome: a line as
 each wave sets off (:func:`wave_line`), a word when a dragon can't go where it's
-put (:data:`BLOCKED`), and a verdict when it's all over (:func:`ending`).
+put (:data:`BLOCKED`), and a verdict when it's all over (:func:`ending`). The engine tells
+:func:`says` what has happened, and she puts it in her own words.
 """
 
 from __future__ import annotations
 
+from typing import Any
+
+from defensekit.defence import Defence
+from defensekit.news import News
+from defensekit.panel import Labels
 from defensekit.placing import Blocked
 
 from princesstower.waves import LAST
@@ -61,6 +67,8 @@ TOP = "It can't learn any more."
 LEAK = "One got to the door. I've sent it away, but really."
 READY = "Place a dragon, then send the first wave"
 HINT = "Pick a dragon from the roost, then a spot on the grass."
+LABELS = Labels(hint=HINT, over="That's that", learnt="Learnt")
+"""The panel's own words, where they're hers."""
 SHOWN_LEAKS = 3  # leak lines said in a game, at most (after that, she sighs quietly)
 
 
@@ -78,3 +86,30 @@ def ending(*, won: bool, wave: int) -> str:
     if wave <= 3:
         return "Rescued by a page. I shall never live it down."
     return "Rescued. Against my will, and in poor taste."
+
+
+PLAIN = {
+    News.DEAR: TOO_DEAR,
+    News.TOP: TOP,
+    News.SHUT: SHUT,
+    News.AGAIN: TAP_AGAIN,
+    News.RESTING: ROAR_RESTING,
+}
+"""What she always says the same."""
+
+
+def says(news: News, about: Any, game: Defence[Any]) -> str:
+    """Return what she says of ``news`` (``""``: nothing)."""
+    if news is News.SENT:
+        return wave_line(about)
+    if news in (News.WON, News.LOST):
+        return ending(won=news is News.WON, wave=about)
+    if news is News.LEAKED:
+        return LEAK if game.leaks <= SHOWN_LEAKS else ""
+    if news is News.BLOCKED:
+        return BLOCKED[about]
+    if news is News.LOCKED:
+        return NOT_HATCHED.format(level=about.level)
+    if news is News.SURE:
+        return TAP_TO_SELL.format(coin=about)
+    return PLAIN[news]

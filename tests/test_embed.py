@@ -6,7 +6,7 @@ import subprocess
 import sys
 import unittest
 
-STANDALONE = ("princesstower.keeper", "princesstower.save", "princesstower.app",
+STANDALONE = ("princesstower.progress", "alloengine.keeper", "princesstower.app",
               "princesstower.desktop", "princesstower.phone", "princesstower.__main__",
               "PySide6", "flet")  # fmt: skip
 
@@ -34,7 +34,7 @@ class EmbedTests(unittest.TestCase):
         game = embed.make(1, "garden", embed.Princess(4))
         self.assertIsInstance(game, embed.Siege)
         self.assertEqual(game.princess.level, 4)
-        self.assertTrue(embed.make_upright(1, "moat").layout.upright)
+        self.assertTrue(embed.make_upright(1, "moat").frame.upright)
         self.assertEqual(embed.VARIANTS[0][0], "moat")
 
 

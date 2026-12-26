@@ -44,7 +44,8 @@ tasks:
       - >-
         {{.VENV_PYTHON}} -m pip install -e {{.KITS}}/arcadekit -e {{.KITS}}/sketchkit[qt,flet]
         -e {{.KITS}}/arcadeshell[qt,flet] -e {{.KITS}}/savekit -e {{.KITS}}/recordkit
-        -e {{.KITS}}/defensekit -e {{.KITS}}/hudkit -e {{.KITS}}/menukit[qt,flet] -e {{.KITS}}/settingskit
+        -e {{.KITS}}/defensekit -e {{.KITS}}/cardkit -e {{.KITS}}/hudkit
+        -e {{.KITS}}/menukit[qt,flet] -e {{.KITS}}/settingskit -e {{.KITS}}/alloengine
 
   fix:
     desc: Fix what ruff can, and format
@@ -110,12 +111,12 @@ tasks:
   record:
     desc: Record how every scene plays and looks, before changing code that should change neither
     cmds:
-      - "{{.PYTHON}} tools/recording.py"
+      - "{{.PYTHON}} -m alloengine.recording"
 
   record:check:
     desc: Play the scenes again, and say which differ from the recording, and from when
     cmds:
-      - "{{.PYTHON}} tools/recording.py check"
+      - "{{.PYTHON}} -m alloengine.recording check"
 
   preview:
     desc: Play The Princess' Tower on the desktop with a throwaway save (in .preview/)

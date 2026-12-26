@@ -16,6 +16,9 @@ TOOLKITS = {"desktop": ("PySide6", "arcadeshell.qt", "sketchkit.qt"),
             "phone": ("flet", "arcadeshell.flet", "sketchkit.flet")}  # fmt: skip
 
 
+ENGINES_OWN = {"cardkit", "hudkit", "menukit", "recordkit", "savekit", "settingskit"}
+
+
 def imports(path: Path) -> set[str]:
     found = set()
     for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
@@ -77,10 +80,10 @@ class LayoutTests(unittest.TestCase):
             self.assertIsNotNone(found, f"{item}: a kits library by version range")
             assert found is not None  # (for mypy)
             ranges[found[1]] = found[2]
-        # menukit and settingskit are arcadeshell's, pinned because they aren't on PyPI; the
-        # game doesn't import them, so it doesn't ask for them.
+        # The rest are the engine's own, pinned because they aren't on PyPI; the game doesn't
+        # import them, so it doesn't ask for them.
         names = {re.split(r"[\[ @]", line)[0] for line in pinned}
-        self.assertEqual(set(ranges), names - {"menukit", "settingskit"})
+        self.assertEqual(set(ranges), names - ENGINES_OWN)
         for name, wanted in ranges.items():
             low, high = (_parts(bound.lstrip("<>=")) for bound in wanted.split(","))
             with self.subTest(name):

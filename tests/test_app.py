@@ -53,7 +53,7 @@ class FrameTests(unittest.TestCase):
             screen.frame(1 / 60)
             game = screen.play.game
             assert isinstance(game, Siege)
-            self.assertTrue(game.layout.upright)
+            self.assertTrue(game.frame.upright)
 
 
 if __name__ == "__main__":

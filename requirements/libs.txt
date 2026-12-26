@@ -1,14 +1,16 @@
 # The libraries from alloworld-kits (github.com/MrJimmmySmitts/alloworld-kits), pinned by
 # tag (the same as pyproject.toml's dependencies). To change a library and the game
 # together, `task setup:kits` installs them editable from a copy beside this repository.
-# menukit and settingskit are arcadeshell's, pinned here because they aren't on PyPI; the game
-# doesn't import them.
-arcadekit @ git+https://github.com/MrJimmmySmitts/alloworld-kits@v0.61.0#subdirectory=arcadekit
-sketchkit[qt,flet] @ git+https://github.com/MrJimmmySmitts/alloworld-kits@v0.61.0#subdirectory=sketchkit
-arcadeshell[qt,flet] @ git+https://github.com/MrJimmmySmitts/alloworld-kits@v0.61.0#subdirectory=arcadeshell
-savekit @ git+https://github.com/MrJimmmySmitts/alloworld-kits@v0.61.0#subdirectory=savekit
-recordkit @ git+https://github.com/MrJimmmySmitts/alloworld-kits@v0.61.0#subdirectory=recordkit
-defensekit @ git+https://github.com/MrJimmmySmitts/alloworld-kits@v0.61.0#subdirectory=defensekit
-hudkit @ git+https://github.com/MrJimmmySmitts/alloworld-kits@v0.61.0#subdirectory=hudkit
-menukit[qt,flet] @ git+https://github.com/MrJimmmySmitts/alloworld-kits@v0.61.0#subdirectory=menukit
-settingskit @ git+https://github.com/MrJimmmySmitts/alloworld-kits@v0.61.0#subdirectory=settingskit
+# Those the game doesn't import (savekit, recordkit, hudkit, cardkit, menukit and settingskit)
+# are alloengine's and arcadeshell's, pinned here because they aren't on PyPI.
+arcadekit @ git+https://github.com/MrJimmmySmitts/alloworld-kits@v0.66.0#subdirectory=arcadekit
+sketchkit[qt,flet] @ git+https://github.com/MrJimmmySmitts/alloworld-kits@v0.66.0#subdirectory=sketchkit
+arcadeshell[qt,flet] @ git+https://github.com/MrJimmmySmitts/alloworld-kits@v0.66.0#subdirectory=arcadeshell
+savekit @ git+https://github.com/MrJimmmySmitts/alloworld-kits@v0.66.0#subdirectory=savekit
+recordkit @ git+https://github.com/MrJimmmySmitts/alloworld-kits@v0.66.0#subdirectory=recordkit
+defensekit @ git+https://github.com/MrJimmmySmitts/alloworld-kits@v0.66.0#subdirectory=defensekit
+hudkit @ git+https://github.com/MrJimmmySmitts/alloworld-kits@v0.66.0#subdirectory=hudkit
+menukit[qt,flet] @ git+https://github.com/MrJimmmySmitts/alloworld-kits@v0.66.0#subdirectory=menukit
+settingskit @ git+https://github.com/MrJimmmySmitts/alloworld-kits@v0.66.0#subdirectory=settingskit
+cardkit @ git+https://github.com/MrJimmmySmitts/alloworld-kits@v0.66.0#subdirectory=cardkit
+alloengine @ git+https://github.com/MrJimmmySmitts/alloworld-kits@v0.66.0#subdirectory=alloengine
