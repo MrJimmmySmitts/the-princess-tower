@@ -2,7 +2,7 @@
 # game and its libraries into src/ first. Every shape is drawn, so it needs nothing else.
 [project]
 name = "princesstower"
-version = "0.1.1"
+version = "0.2.0"
 description = "The Princess' Tower: hold the tower against the knights come to rescue you, with a roost of baby dragons."
 requires-python = ">=3.12"
 license = "LicenseRef-Proprietary"

@@ -1,43 +1,69 @@
-# The Princess' Tower: design
+# The Princess' Tower
 
-## The idea
+A tower defence told from the tower: the princess doesn't want rescuing, and her baby dragons see
+the knights off.
 
-A tower defence game in the classic shape: a road winds through the grounds to a door,
-waves of enemies walk it, and the player places towers beside it that attack what passes,
-buying each tower's upgrades along one of two paths. The twist is the point of view. The
-princess in the tower does not want rescuing. The knights coming to rescue her are the
-enemy, her baby dragons are the towers, and the old dragon curled round the tower is hers.
+## What it is
 
-**Tone**: aloof. She finds the whole business tiresome. Every line she says is short, dry
-and a little bored (`words.py`): a line as each wave sets off, a word when a dragon can't
-go where it's put, a verdict at the end. Nothing is shouted, nothing flashes for joy.
+A road winds through the grounds to a door, waves of knights walk it, and the player places
+dragons beside it that breathe on what passes, buying each one's upgrades along one of two paths.
+The rules are the classic ones. The twist is whose side you're on. Built December 2026.
 
-**Art**: simple shapes only, styled by colour. Knights are circles with a helmet's visor;
-a cavalier rides a horse (an ellipse); plate has a thick rim; a troubadour is faded and
-carries a lute; nobles are big, crowned, and have a bar of their own. Dragons are a body,
-two wings, horns and eyes, tinted by kind. The tower is a keep with crenels, the princess's
-face and crown at its window, and the old dragon a tapering arc of circles round it.
-Colours come only from the palette's roles (`palette.py`, `drawing/shades.py`).
+It's free and offline: no accounts, servers or tracking. It runs on Windows, Linux and Android,
+and inside Number Go Up as one of its Side Quests.
 
-**UI**: clean and clear. The field on one side (on a phone, on top), and one panel: the
-coin and the wave, the roost (a button each kind), the card (the dragon picked or being
-placed: its two paths, aim and sale), and three buttons (the next wave, the speed, the
-roar). On a phone the roost and the card share one place, so the screen is never crowded,
-and placing takes two taps (where, then the same spot again), so a thumb never drops a
-dragon by mistake.
+## The world
 
-## The rules
+The princess in the tower does not want rescuing. The knights coming to rescue her are the enemy,
+her baby dragons are the towers, and the old dragon curled round the tower is hers.
 
-- **Coin**: 650 to start (25 more each level of hers, up to level 11). Each layer of a
-  knight beaten is a coin and a point. A wave held pays 100 and its number, and scores 25.
-- **Patience**: 100. A knight at the door costs a point for each of its layers; with none
-  left she's rescued and it's over. Hold all thirty and the patience left scores ten a
-  point.
-- **Waves** are sent by the player; while one is on, **Auto** sends the next by itself
-  once it's held; **Fast** plays twice as quick.
-- **The roar**: the old dragon's breath comes back over 45 seconds of waves (32 from her
-  level 7). It knocks a layer off every knight and stuns them all for two seconds.
+She's aloof, and finds the whole business tiresome. Every line she says is short, dry and a little
+bored (`words.py`): a line as each wave sets off, a word when a dragon can't go where it's put, a
+verdict at the end. Nothing is shouted, nothing flashes for joy.
+
+## How it plays
+
+- **Coin**: 650 to start (25 more each level of hers, up to level 11). Each layer of a knight
+  beaten is a coin and a point. A wave held pays 100 and its number, and scores 25.
+- **Patience**: 100. A knight at the door costs a point for each of its layers; with none left
+  she's rescued and it's over. Hold all thirty waves and the patience left scores ten a point.
+- **Waves** are sent by the player. While one is on, **Auto** sends the next by itself once it's
+  held; **Fast** plays twice as quick.
+- **The roar**: the old dragon's breath comes back over 45 seconds of waves (32 from her level 7).
+  It knocks a layer off every knight and stuns them all for two seconds.
 - **Selling** gives back 70% of what was spent; it asks twice.
+- **On a phone**, placing takes two taps (where, then the same spot again), so a thumb never drops
+  a dragon by mistake.
+
+<!-- engine: controls -->
+### Controls
+
+- Click a dragon in the roost, then the grass, to place it
+- Click a dragon to see its card: upgrades, aim, sale
+- Right-click or X lets go
+- Enter sends the next wave
+- ← → pick a dragon, ↑ ↓ buy its upgrades, T aims, F speeds up, R roars
+- On Hard, faster knights and less coin
+
+| Control | Keys |
+| --- | --- |
+| Action | Enter |
+| Alt | X |
+| Left | Left, A |
+| Right | Right, D |
+| Up | Up, W |
+| Down | Down, S |
+| Dash | T |
+| Boost | F |
+| Use | R |
+| Pause | Space |
+
+Variants: The Moat, The Rose Garden, The Switchback.
+
+Modes: Normal, Hard.
+<!-- engine: end -->
+
+## What's in it
 
 ### The knights
 
@@ -77,48 +103,94 @@ are no better than the best of each.
 
 ### The grounds
 
-The game's variants: **The Moat** (a long road spiralling in, gentlest), **The Rose
-Garden** (an S), **The Switchback** (short and sharp, hardest).
+**The Moat** (a long road spiralling in, gentlest), **The Rose Garden** (an S) and
+**The Switchback** (short and sharp, hardest).
 
-### How hard
+### Normal and Hard
 
-Each ground can be played on **Normal** or **Hard**, picked beside it: on Hard every knight
-walks a quarter faster, and there's a quarter less coin to start and for each wave held (the
-coin for each layer beaten is the same). Each has its own records; waves held count towards
-the princess's level on both. It's a defensekit `Challenge`, described in `siege.py`.
+Picked beside the ground. On Hard every knight walks a quarter faster, and there's a quarter less
+coin to start and for each wave held (the coin for each layer beaten is the same). Each has its own
+records; waves held count towards the princess's level on both.
 
-## The level
+### The princess's level
 
-On its own, the game raises her level from the waves held (five for level 2, ten more
-for 3, and so on, to 12). Inside Number Go Up it's the character's level instead. The level
-only helps: it hatches Storm (3), Hearth (4) and Hoard (5), brings a little coin, and a quicker roar (7).
+On its own the game raises her level from the waves held (five for level 2, ten more for 3, and so
+on, to 12). Inside Number Go Up it's the character's level instead. The level only helps: it
+hatches Storm (3), Hearth (4) and Hoard (5), brings a little coin, and a quicker roar (7).
 
-## Balance
+## What it's made of
 
-Checked by a bot playing a sensible plan from seed (embers early, a frost, upgrades, a
-moss on the corners, storms and hoards once hatched). At level 1 it reaches about wave
-20 on the Moat and the Switchback and 24 in the Garden; at level 5, about 28. Holding all
-thirty takes thought, which is the point.
+<!-- engine: roles -->
+### Entity: what's there
 
-Hard was picked with a simpler bot, at levels 1, 5 and 12: it holds 2 to 8 fewer waves than on
-Normal on the Moat and the Garden, and 1 to 3 fewer on the Switchback, but still 13 or more.
+The engine's own: `Foe`.
 
-Hearth's price was set by the hits a huddle of dragons deals in a minute, with the coin spent on
-one or on more Embers: worse than Embers beside three dragons, about even beside five, and far
-better beside seven or more late on, where a crowd is there to hit and spots by the road are few.
+### Behaviour: where they go next
 
-## Built on
+None of its own.
 
-AlloEngine, and nothing else (alloworld-kits): `defensekit` for all of the siege (the field,
-the towers and what they do, the match, the panel), `alloengine` for the save, the level and
-the app alone, over `arcadekit` (fixed steps, seeded chance), `sketchkit` (the drawing) and
-`arcadeshell` (the screens on both). The game itself is only its knights, waves, dragons,
-grounds, words and art.
+### Action: what's done
 
-## Build order
+Each a `Sweep`: Roar.
 
-1. **The siege** (done): three grounds, six dragons with their paths, nine ranks, thirty
-   waves, Auto, Fast, the roar, wide and upright, the save, and Number Go Up's cabinet.
-   Playtest: a game on each ground, on the computer and a phone.
-2. **Tuning**, from the playtest: prices, waits, the waves.
-3. **More**: a harder mode (done: Hard), a sixth dragon (done: Hearth), a ground or two more.
+The engine's own: `Bolt`, `Lay`, `Pulse`, `Shoot`, `Sweep`.
+
+### Effect: what's on someone for a while
+
+None of its own.
+
+### Rule: what's in force, told of each moment
+
+None of its own.
+
+### Piece: what's on the screen
+
+None of its own.
+<!-- engine: end -->
+
+Nearly all of it is the engine's own: the field and the road, the dragons' ways of fighting, the
+match, the panel, the save and the level. The game describes its knights, waves, dragons and grounds,
+and brings its words and its art.
+
+## How it looks and sounds
+
+Simple shapes, coloured only from the palette's roles (`palette.py`, `drawing/shades.py`), so an
+app's own theme draws it as well. Knights are circles with a helmet's visor; a cavalier rides a
+horse; plate has a thick rim; a troubadour is faded and carries a lute; nobles are big, crowned,
+and have a bar of their own. Dragons are a body, two wings, horns and eyes, tinted by kind; Hearth
+has a ring of glow, and each dragon she warms an arrowhead over it. The tower is a keep with
+crenels, the princess at its window, and the old dragon round it. There's no sound.
+
+The field is on one side (on a phone, on top), and one panel has the rest: the coin and the wave,
+the roost (a button each kind), the card (the dragon picked or being placed: its two paths, aim and
+sale), and three buttons (the next wave, the speed, the roar). On a phone the roost and the card
+share one place, so the screen is never crowded.
+
+## What was decided
+
+- **The princess is on the dragons' side.** The knights are the enemy, and she's bored by it all.
+- **The same thirty waves every game**, written by hand, so a player learns each rank in turn.
+- **One upgrade path goes further than the other.** Either may take its first tier, but only one
+  goes past it.
+- **A level only helps.** It never makes the knights harder.
+- **Made of the engine alone** (December 2026). The first version was the game's own code. The
+  defence is now a description the engine plays, and played the same as the old game in 92 matches
+  side by side. Hard mode and Hearth were the test: each is a few lines.
+- **Hearth strengthens her neighbours** (December 2026), the one kind of dragon the engine had to
+  learn something new for.
+
+## Where it stands
+
+The whole siege plays, on the computer and the phone: three grounds, each on Normal and Hard, six
+dragons, nine ranks of knight and thirty waves. Version 0.2.0 adds Hard and Hearth, and plays the
+rest as 0.1.1 did. Inside Number Go Up it's still the old game.
+
+<!-- engine: kits -->
+Made with: AlloEngine, arcadekit, sketchkit, arcadeshell, defensekit.
+<!-- engine: end -->
+
+## What's next
+
+- Tuning, from playing it: prices, waits and the waves. A simple computer player held about 20 to 24
+  waves of the old game at level 1, and about 28 at level 5.
+- A ground or two more.

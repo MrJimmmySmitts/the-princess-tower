@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "princesstower"
-version = "0.1.1"
+version = "0.2.0"
 description = "The Princess' Tower: hold your tower against the knights come to rescue you, with a roost of baby dragons, on the desktop and Android."
 readme = "README.md"
 requires-python = ">=3.11"
