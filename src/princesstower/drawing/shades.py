@@ -34,6 +34,7 @@ def dragon(key: str, colours: Palette) -> str:
         "frost": frost(colours),
         "moss": colours.green,
         "storm": colours.purple,
+        "hearth": mix(colours.amber, colours.text, 0.6),
         "hoard": colours.amber,
     }
     return shades.get(key, colours.primary)

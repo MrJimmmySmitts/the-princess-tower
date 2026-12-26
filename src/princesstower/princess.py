@@ -1,7 +1,7 @@
 """Who's in the tower: the :class:`Princess` and what her level brings (no toolkit).
 
 The level only helps. It hatches dragons (Storm at :data:`~princesstower.dragons.KINDS`'
-level 3, Hoard at 5), starts her with a little more coin (:func:`start_coin`), and
+level 3, Hearth at 4, Hoard at 5), starts her with a little more coin (:func:`start_coin`), and
 from :data:`QUICK_ROAR_AT` her own dragon, the old one curled round the tower,
 roars again sooner (:func:`roar_seconds`). On its own the game raises it from the
 waves held (:mod:`princesstower.progress`); an app may bring its own instead (such

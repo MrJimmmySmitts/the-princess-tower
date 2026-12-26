@@ -22,7 +22,7 @@ def stood(
     tower = game.battle.place(kind, at)
     for path, count in enumerate(levels):
         for _ in range(count):
-            tower.buy(path)
+            game.battle.upgrade(tower, path)
     return tower
 
 

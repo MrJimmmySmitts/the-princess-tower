@@ -1,4 +1,4 @@
-"""The roost: the five baby dragons, what each does, and their upgrades (no toolkit).
+"""The roost: the six baby dragons, what each does, and their upgrades (no toolkit).
 
 Each is a defensekit :class:`~defensekit.towers.Kind`: what it costs, the princess's level it
 hatches at, its numbers, what it does with them, and two upgrade paths: either may take one
@@ -8,6 +8,7 @@ tier, but only one goes further.
 - **Frost** breathes a chill on every knight near it, slowing them.
 - **Moss** drops brambles on the road: each thorn pricks the next knight over it.
 - **Storm** casts a bolt that leaps from knight to knight; it sees through disguises.
+- **Hearth** keeps the dragons near it warm: they breathe more often.
 - **Hoard** fights no one: it brings coin after each wave.
 
 The old dragon's own :data:`ROAR` is the player's.
@@ -19,7 +20,17 @@ import math
 
 from arcadekit.actions import Shoot
 from defensekit.attacks import Bolt, Lay, Pulse, Sweep
-from defensekit.stats import BoltStats, EarnStats, ShotStats, Stats, TrapStats, adds, sets, times
+from defensekit.stats import (
+    AidStats,
+    BoltStats,
+    EarnStats,
+    ShotStats,
+    Stats,
+    TrapStats,
+    adds,
+    sets,
+    times,
+)
 from defensekit.tiers import Paths, Tier
 from defensekit.towers import Kind
 
@@ -95,6 +106,21 @@ STORM = Kind(
          Tier("Eye of the storm", 1700, "Casts twice as often", (times(wait=0.45),))),
     )),
 )  # fmt: skip
+HEARTH = Kind(
+    "hearth", "Hearth", 450,
+    AidStats(reach=2.4, damage=0, quickens=0.85),
+    "Fights no one. Keeps the dragons near it warm, so they breathe more often.",
+    level=4,
+    aims=False,
+    paths=Paths((
+        (Tier("Warmer", 250, "They breathe more often still", (sets(quickens=0.77),)),
+         Tier("Stoked", 700, "And more often again", (sets(quickens=0.7),)),
+         Tier("Bonfire", 3600, "What they breathe hurts more", (sets(sharpens=1),))),
+        (Tier("Wide glow", 200, "Warms dragons further off", (adds(reach=0.9),)),
+         Tier("Lantern", 450, "They see troubadours by its light", (sets(reveals=True),)),
+         Tier("Beacon", 1500, "They breathe further", (sets(lengthens=1.2),))),
+    )),
+)  # fmt: skip
 HOARD = Kind(
     "hoard", "Hoard", 650,
     EarnStats(reach=2.6, damage=0, gold=70),
@@ -110,7 +136,7 @@ HOARD = Kind(
          Tier("Tithe", 1100, "Restores a little patience each wave", (sets(mends=2),))),
     )),
 )  # fmt: skip
-KINDS: tuple[Kind[Stats], ...] = (EMBER, FROST, MOSS, STORM, HOARD)
+KINDS: tuple[Kind[Stats], ...] = (EMBER, FROST, MOSS, STORM, HEARTH, HOARD)
 """The roost, in the order it's shown."""
 ROAR = Sweep(key="roar", name="Roar", stun_for=2.0)
 """The old dragon's: a layer off every knight on the road, and those left are stunned."""

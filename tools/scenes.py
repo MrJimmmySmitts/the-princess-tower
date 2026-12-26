@@ -23,10 +23,10 @@ from arcadekit.vector import Vec
 from defensekit.towers import Kind
 from sketches import Recorder
 
-from princesstower.dragons import KINDS
+from princesstower.dragons import EMBER, HEARTH, KINDS, STORM
 from princesstower.grounds import GROUNDS
 from princesstower.princess import Princess
-from princesstower.siege import Siege
+from princesstower.siege import HARD, Siege
 from princesstower.spec import SPEC
 
 DUEL, SIEGE = 40, 90  # seconds
@@ -71,12 +71,17 @@ def place(game: Siege, kind: Kind, chance: random.Random) -> None:
 
 
 def duel(kind: Kind, levels: tuple[int, ...], wave: int) -> Iterator[str | Look]:
-    """Hold off the wave after ``wave`` with three dragons of ``kind``, with ``levels`` bought."""
+    """Hold off the wave after ``wave`` with three dragons of ``kind``, with ``levels`` bought.
+
+    (Hearth fights no one, so one of her keeps an Ember and a Storm warm.)
+    """
     game = Siege(wave, GROUNDS[wave % len(GROUNDS)].key, Princess(LEVEL))
     chance = random.Random(wave)
     game.coin = 50_000
-    for _ in range(3):
-        place(game, kind, chance)
+    for each in (EMBER, STORM, kind) if kind is HEARTH else (kind,) * 3:
+        place(game, each, chance)
+        if each is not kind:
+            continue
         game.picked = game.battle.towers[-1]
         for path, count in enumerate(levels):
             for _ in range(count):
@@ -92,9 +97,9 @@ def duel(kind: Kind, levels: tuple[int, ...], wave: int) -> Iterator[str | Look]
             return
 
 
-def siege(ground: str, upright: bool, seed: int) -> Iterator[str | Look]:
+def siege(ground: str, upright: bool, seed: int, challenge: str = "") -> Iterator[str | Look]:
     """Play a siege on ``ground``, doing something at random every half a second."""
-    game = Siege(seed, ground, Princess(LEVEL), upright=upright)
+    game = Siege(seed, ground, Princess(LEVEL), upright=upright, challenge=challenge)
     chance = random.Random(seed)
     game.coin, game.auto, game.wave = 6000, True, seed * 3
     for _ in range(4):
@@ -157,6 +162,7 @@ SCENES: dict[str, Scene] = {
        for n, (kind, levels) in enumerate(BUILDS)},
     **{f"{ground.name}, {'upright' if upright else 'wide'}": partial(siege, ground.key, upright, n)
        for n, (ground, upright) in enumerate(product(GROUNDS, (False, True)))},
+    "Hard, wide": partial(siege, GROUNDS[0].key, False, 6, HARD.key),
     "lost, wide": partial(lost, False),
     "lost, upright": partial(lost, True),
 }  # fmt: skip

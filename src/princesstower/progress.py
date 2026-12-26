@@ -9,10 +9,11 @@ from __future__ import annotations
 from alloengine.keeper import Keeper
 from alloengine.progress import Noted, PerVariant, Progression, Total
 from arcadekit.growth import Levels
+from arcadeshell.spec import split_variant
 
-from princesstower.grounds import GROUNDS
+from princesstower.grounds import ground_of
 from princesstower.princess import Princess
-from princesstower.siege import Siege
+from princesstower.siege import HARD, Siege
 from princesstower.waves import LAST
 
 
@@ -44,13 +45,20 @@ def _says(noted: Noted) -> str:
 
 
 def _lines(keeper: Keeper) -> list[str]:
-    """Return each ground's best score and games won, and the waves held, a line each."""
+    """Return each ground's best score and games won, and the waves held, a line each.
+
+    A ground's Hard has a line once it's been played.
+    """
     lines = []
-    for ground in GROUNDS:
-        best = keeper.records(keeper.spec, ground.key).best
-        won, played = WON.at(keeper.save, ground.key), PLAYED.at(keeper.save, ground.key)
+    for variant in keeper.variants:
+        won, played = WON.at(keeper.save, variant), PLAYED.at(keeper.save, variant)
+        ground, challenge = split_variant(variant)
+        if challenge and not played:
+            continue
+        name = f"{ground_of(ground).name}, {HARD.name}" if challenge else ground_of(ground).name
+        best = keeper.records(keeper.spec, variant).best
         score = best.score if best else 0
-        lines.append(f"{ground.name}: best {score:,}, won {won:,} of {played:,}")
+        lines.append(f"{name}: best {score:,}, won {won:,} of {played:,}")
     return [*lines, f"Waves held: {WAVES.total(keeper.save):,}"]
 
 

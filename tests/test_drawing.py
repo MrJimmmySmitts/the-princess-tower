@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import unittest
+from typing import Any
 
 from arcadekit.vector import Vec
+from defensekit.towers import Kind
 from games import beside, calm_wave, stood
 from sketches import Recorder
 
-from princesstower.dragons import EMBER, HOARD, KINDS
+from princesstower.dragons import EMBER, HEARTH, HOARD, KINDS
 from princesstower.drawing import shades
 from princesstower.drawing.look import TowerLook
 from princesstower.knights import LADDER
@@ -16,7 +18,14 @@ from princesstower.princess import Princess
 from princesstower.siege import Siege
 from princesstower.spec import SPEC
 
-SPOTS = (Vec(5.5, 4.5), Vec(10.5, 4.5), Vec(14.5, 4.5), Vec(10.5, 8.5), Vec(14.5, 8.5))
+SPOTS = (
+    Vec(5.5, 4.5),
+    Vec(10.5, 4.5),
+    Vec(14.5, 4.5),
+    Vec(10.5, 8.5),
+    Vec(8.2, 4.5),
+    Vec(14.5, 8.5),
+)
 
 
 def drawn(game: Siege) -> Recorder:
@@ -105,6 +114,18 @@ class DrawingTests(unittest.TestCase):
             game.pick_kind(EMBER)
             game.ghost = game.battle.track.at(3.0)
             self.assertGreater(len(drawn(game).calls), before)
+
+    def test_hearth_glows_and_a_warmed_dragon_is_marked(self) -> None:
+        def shapes(*kinds: Kind[Any]) -> int:
+            game = Siege(1, princess=Princess(5))
+            for kind, spot in zip(kinds, (SPOTS[1], SPOTS[4]), strict=False):
+                stood(game, kind, (0, 0), spot)
+            return len(drawn(game).calls)
+
+        alone, ember, hoard = shapes(HEARTH), shapes(EMBER), shapes(HOARD)
+        self.assertEqual(alone, hoard + 1, "her ring of glow")
+        marked = shapes(EMBER, HEARTH) - alone - (ember - shapes())
+        self.assertEqual(marked, 2, "an arrowhead over the one she warms")
 
     def test_over_her_verdict_is_written_with_the_score(self) -> None:
         game = Siege(1)

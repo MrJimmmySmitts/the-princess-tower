@@ -5,7 +5,8 @@ cavalier rides a horse, plate shines with a heavy rim, a troubadour is drawn fai
 with a lute, and the nobles are big and crowned, with a bar for the hits their rank has left. A
 slowed knight's rim is frost, and a stunned one has stars.
 
-A dragon is a body and a head, wings swept back from the way it last breathed. What's drawn the
+A dragon is a body and a head, wings swept back from the way it last breathed; Hearth has a
+ring of glow round it. What's drawn the
 engine's way: the pips for its tiers, its reach, one being placed, fireballs, brambles, bolts.
 """
 
@@ -25,7 +26,7 @@ from sketchkit.hud import gauge
 from sketchkit.palette import Palette, mix
 from sketchkit.sketch import Sketch
 
-from princesstower.dragons import CHILL, ROAR
+from princesstower.dragons import CHILL, HEARTH, ROAR
 from princesstower.drawing import shades
 from princesstower.drawing.keep import keep
 from princesstower.knights import CAVALIER, NOBLES, PLATE, PRINCE, TROUBADOUR
@@ -68,8 +69,9 @@ class TowerLook(DefenceLook):
 
     def shape(self, sketch: Sketch, kind: Kind[Any], spot: Vec, facing: Vec, colour: str) -> None:
         """Draw a dragon at ``spot``, facing ``facing``."""
-        del kind
         colours = sketch.colours
+        if kind is HEARTH:  # (a ring of glow, so it's told from the rest by more than its colour)
+            sketch.circle(spot, 0.72, fill=mix(colour, self.grass(colours), 0.8), line=colour)
         rim = mix(colour, colours.text, 0.35)
         back, side = -facing, facing.perpendicular()
         wing = shades.wing(colour, colours)

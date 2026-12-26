@@ -9,11 +9,12 @@ from defensekit.placing import Blocked
 from defensekit.towers import Kind
 
 from princesstower import words
-from princesstower.dragons import EMBER, FROST, HOARD, KINDS, MOSS, STORM
+from princesstower.dragons import EMBER, FROST, HEARTH, HOARD, KINDS, MOSS, STORM
 from princesstower.grounds import ACROSS, DOWN, GROUNDS, KEEP_ROOM, MOAT, ROAD, VARIANTS, ground_of
 from princesstower.knights import FIRE, LADDER, PLATE, TROUBADOUR
 from princesstower.princess import Princess, roar_seconds, start_coin
-from princesstower.siege import UPRIGHT, WIDE, setup_for
+from princesstower.siege import CHALLENGES, HARD, NORMAL, UPRIGHT, WIDE, setup_for
+from princesstower.spec import PHONE, SPEC
 from princesstower.waves import LAST, WAVES
 
 
@@ -79,17 +80,26 @@ class WaveTests(unittest.TestCase):
 
 
 class DragonTests(unittest.TestCase):
-    def test_the_five_kinds_and_their_prices(self) -> None:
+    def test_the_six_kinds_and_their_prices(self) -> None:
         kept = [(kind.key, kind.cost, kind.level, kind.aims) for kind in KINDS]
         self.assertEqual(kept, [
             ("ember", 200, 1, True), ("frost", 300, 1, False), ("moss", 380, 1, False),
-            ("storm", 550, 3, True), ("hoard", 650, 5, False),
+            ("storm", 550, 3, True), ("hearth", 450, 4, False),
+            ("hoard", 650, 5, False),
         ])  # fmt: skip
         self.assertEqual(
             [(kind.worth((0, 0)), kind.worth((3, 1)), kind.worth((1, 3))) for kind in KINDS],
             [(140, 1316, 1666), (210, 1603, 1309), (266, 1805, 1470), (385, 2695, 2261),
-             (454, 2730, 2079)],
+             (315, 3639, 1994),             (454, 2730, 2079)],
         )  # fmt: skip
+
+    def test_hearth_s_numbers(self) -> None:
+        names = ("reach", "damage", "quickens", "lengthens", "sharpens", "reveals")
+        self.assertEqual(numbers(HEARTH, (0, 0), *names), (2.4, 0, 0.85, 0.0, 0, False))
+        self.assertEqual(numbers(HEARTH, (1, 0), *names), (2.4, 0, 0.77, 0.0, 0, False))
+        self.assertEqual(numbers(HEARTH, (3, 1), *names), (3.3, 0, 0.7, 0.0, 1, False))
+        self.assertEqual(numbers(HEARTH, (0, 2), *names), (3.3, 0, 0.85, 0.0, 0, True))
+        self.assertEqual(numbers(HEARTH, (1, 3), *names), (3.3, 0, 0.77, 1.2, 0, True))
 
     def test_ember_s_numbers(self) -> None:
         names = ("reach", "wait", "damage", "shots", "pierce", "keen", "harm", "burst",
@@ -138,8 +148,8 @@ class DragonTests(unittest.TestCase):
 class PrincessTests(unittest.TestCase):
     def test_her_level_hatches_dragons_and_brings_coin_and_a_quicker_roar(self) -> None:
         for level, hatched, coin, seconds in (
-            (1, 3, 650, 45.0), (3, 4, 700, 45.0), (5, 5, 750, 45.0), (6, 5, 775, 45.0),
-            (7, 5, 800, 32.0), (40, 5, 900, 32.0),
+            (1, 3, 650, 45.0), (3, 4, 700, 45.0), (4, 5, 725, 45.0), (5, 6, 750, 45.0),
+            (6, 6, 775, 45.0), (7, 6, 800, 32.0), (40, 6, 900, 32.0),
         ):  # fmt: skip
             with self.subTest(level):
                 setup = setup_for(Princess(level))
@@ -148,6 +158,25 @@ class PrincessTests(unittest.TestCase):
                 self.assertEqual(setup.recharge, seconds)
         self.assertEqual(start_coin(Princess(3)), 700)
         self.assertEqual(roar_seconds(Princess(7)), 32.0)
+
+
+class ChallengeTests(unittest.TestCase):
+    def test_hard_has_faster_knights_and_less_coin(self) -> None:
+        normal, hard = (setup_for(Princess(3), each) for each in CHALLENGES)
+        self.assertEqual((normal.coin, normal.pay), (700, 100))
+        self.assertEqual((hard.coin, hard.pay), (525, 75))
+        for key, rank in normal.ladder.ranks.items():
+            self.assertAlmostEqual(hard.ladder[key].speed, rank.speed * 1.25)
+        self.assertEqual(hard.waves, normal.waves)
+
+    def test_it_is_picked_beside_the_ground_wide_and_upright(self) -> None:
+        self.assertEqual(SPEC.modes, (("", "Normal"), ("hard", "Hard")))
+        self.assertEqual(SPEC.first_variant(), "moat", "as it was before there was a Hard")
+        for spec in (SPEC, PHONE):
+            game = spec.make(1, "garden.hard", Princess(1))
+            self.assertEqual((game.ground.key, game.challenge, game.coin), ("garden", HARD, 488))
+            self.assertIs(spec.make(1, "garden", Princess(1)).challenge, NORMAL)
+        self.assertIs(SPEC.make(1, "garden.zzz", None).challenge, NORMAL)
 
 
 class WordsTests(unittest.TestCase):

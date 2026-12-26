@@ -10,7 +10,7 @@ from games import GRASS, beside, calm_wave, facing, on, stood
 
 from princesstower import siege as rules
 from princesstower import words
-from princesstower.dragons import EMBER, FROST, HOARD, MOSS, STORM
+from princesstower.dragons import EMBER, FROST, HEARTH, HOARD, MOSS, STORM
 from princesstower.princess import Princess
 from princesstower.siege import Siege
 from princesstower.waves import LAST
@@ -91,6 +91,16 @@ class DragonTests(unittest.TestCase):
             on(game, 0.3)
             with self.subTest(kind=kind.key, levels=levels):
                 self.assertEqual(dragon.beaten, beaten)
+
+    def test_hearth_warms_the_dragons_near_her(self) -> None:
+        for levels, beaten in (((0, 1), 0), ((0, 2), 1)):
+            game, ember = facing(EMBER, "troubadour")
+            hearth = stood(game, HEARTH, levels, ember.position + Vec(-2.2, 0))
+            with self.subTest(levels=levels):
+                self.assertAlmostEqual(ember.stats.wait, EMBER.base.wait * 0.85)
+                on(game, 0.3)
+                self.assertEqual(ember.beaten, beaten, "by her lantern Ember sees who hides")
+                self.assertEqual(hearth.beaten, 0)
 
     def test_frost_slows_who_is_near(self) -> None:
         game, _frost = facing(FROST, "plate")

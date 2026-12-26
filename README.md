@@ -24,6 +24,7 @@ With Python 3.11+: `python -m pip install -r requirements/app.txt -e .`, then
 | Fast | F | Fast |
 | Roar | R, once she has her breath back | Roar |
 
+Each ground can be played on Normal or Hard (faster knights, less coin), with records for each.
 ← and → go through the roost; Esc quits. Your progress is kept in `save.json`:
 `%APPDATA%\ThePrincessTower` on Windows, `~/.local/share/princesstower` on Linux, the
 app's own storage on Android.
@@ -37,7 +38,7 @@ The tasks are in `Taskfile.yml` ([taskfile.dev](https://taskfile.dev)): `task --
 | Once | `task setup` (the game editable, the libraries at their tag, the tools) |
 | Changing a library too | `task setup:kits` (alloworld-kits beside this repository, editable) |
 | While working | `task fix`, `task test -- -k name`, `task preview` (a throwaway save), `task phone` (the phone's screen in a window), `task shots` (a few moments drawn to `.shots/`) |
-| Changing code that should change nothing in play | `task record` before, `task record:check` after: 68 sieges, and which play or look different |
+| Changing code that should change nothing in play | `task record` before, `task record:check` after: 81 sieges, and which play or look different |
 | Before every commit | `task check` |
 | Builds | `task build:desktop`, `task build:android` (on Windows, an administrator's PowerShell) |
 
@@ -47,9 +48,9 @@ Everything but `desktop/` and `phone/` is toolkit-free (`tests/test_layout.py` c
 
 | Module | What's in it |
 | --- | --- |
-| `siege` | A game: defensekit's `DefenceGame` of all that's below, wide (a computer) and upright (a phone) |
+| `siege` | A game: defensekit's `DefenceGame` of all that's below, on Normal or Hard, wide (a computer) and upright (a phone) |
 | `knights`, `waves` | The ranks of knight (defensekit's `Ladder`) and the thirty waves |
-| `dragons` | The five kinds and their two upgrade paths each, described as defensekit `Kind`s, and the old dragon's roar |
+| `dragons` | The six kinds and their two upgrade paths each, described as defensekit `Kind`s, and the old dragon's roar |
 | `grounds` | The three roads |
 | `princess`, `words` | What her level brings, and what she says (aloofly) of what happens |
 | `drawing/` | The game's art, in simple shapes: `look`, defensekit's `DefenceLook` with the knights and dragons drawn this game's way, `keep` and `shades` |

@@ -90,6 +90,22 @@ class KeeperTests(unittest.TestCase):
         ])  # fmt: skip
         self.assertEqual(keeper.save.to_dict(), OLD)
 
+    def test_hard_has_records_of_its_own_and_the_old_ones_stay(self) -> None:
+        self.path.write_text(json.dumps(OLD), "utf-8")
+        said = self.keeper().finished(SPEC, self.lost_at(6, 400), "garden.hard")
+        self.assertEqual(said, "Held 5 of 30 waves: 400 points, your best yet.")
+        keeper = self.keeper()
+        self.assertEqual(list(keeper.lines())[1:4], [
+            "The Rose Garden: best 1,200, won 0 of 2",
+            "The Rose Garden, Hard: best 400, won 0 of 1",
+            "The Switchback: best 0, won 0 of 0",
+        ])  # fmt: skip
+        self.assertEqual(
+            keeper.level_text(), "Princess 4 · 12/20 waves", "waves held all the same"
+        )
+        keeper.remember_variant(SPEC, "garden.hard")
+        self.assertEqual(self.keeper().variant(SPEC), "garden.hard")
+
     def test_the_ground_picked_is_remembered(self) -> None:
         self.keeper().remember_variant(SPEC, "switchback")
         self.keeper().remember_variant(SPEC, "atlantis")
